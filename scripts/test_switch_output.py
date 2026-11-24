@@ -1,0 +1,209 @@
+"""Exercise routing side effects without touching live audio or Bluetooth."""
+import importlib.util
+from pathlib import Path
+import subprocess
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("audio", Path(__file__).with_name("switch-output.py"))
+audio = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(audio)
+
+
+def device(name, uid, identifier):
+    return {"name": name, "uid": uid, "id": str(identifier)}
+
+
+class FakeRouter(audio.Router):
+    def __init__(self):
+        super().__init__(1)
+        self.mic = device("External microphone", "external-mic", 1)
+        self.builtin = device("MacBook Pro Microphone", "BuiltInMicrophoneDevice", 2)
+        self.speakers = device("MacBook Pro Speakers", "builtin-speaker", 3)
+        self.target = device(audio.SOUNDCORE, audio.ADDRESS.upper() + ":output", 4)
+        self.speaker_mic = device(audio.SOUNDCORE, "speaker-input", 5)
+        self.inputs = [self.mic, self.builtin, self.speaker_mic]
+        self.outputs = [self.speakers, self.target]
+        self.selected = {"input": self.mic, "output": self.speakers, "system": self.speakers}
+        self.calls = []
+        self.fail_switch = False
+        self.fail_connect = False
+        self.missing_mic = False
+        self.refuse_restore = False
+
+    def devices(self, kind, current=False):
+        return [self.selected[kind]] if current else self.inputs if kind == "input" else self.outputs
+
+    def select(self, kind, target):
+        self.calls.append((kind, target["uid"]))
+        if kind == "output":
+            self.selected["input"] = self.speaker_mic
+            self.selected["system"] = self.target
+            if self.missing_mic:
+                self.inputs.remove(self.mic)
+            if self.fail_switch:
+                raise audio.RoutingError("switch failed after input changed")
+        if not (kind == "input" and self.refuse_restore):
+            self.selected[kind] = target
+
+    def run(self, argv):
+        self.calls.append(argv)
+        if "--is-connected" in argv:
+            return "0"
+        if "--connect" in argv:
+            self.selected["input"] = self.speaker_mic
+            if self.fail_connect:
+                raise audio.RoutingError("connection timeout")
+            self.outputs.append(self.target)
+            return ""
+        raise AssertionError(argv)
+
+
+class RoutingTests(unittest.TestCase):
+    def test_kitchen_speaker_alias(self):
+        self.assertEqual(audio.resolve_target("Kitchen Speaker"), audio.SOUNDCORE)
+
+    def test_restores_actual_external_input_and_alert_output(self):
+        router = FakeRouter()
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["input"], "External microphone")
+        self.assertEqual(router.selected["system"], router.speakers)
+        self.assertEqual(len(router.calls), 3)
+
+    def test_already_selected_is_no_op(self):
+        router = FakeRouter()
+        router.selected["output"] = router.target
+        self.assertEqual(router.switch(audio.SOUNDCORE, False)["status"], "ok")
+        self.assertEqual(router.calls, [])
+
+    def test_dry_run_never_mutates_even_when_disconnected(self):
+        router = FakeRouter()
+        router.outputs.remove(router.target)
+        result = router.switch(audio.SOUNDCORE, True)
+        self.assertTrue(result["would_connect"])
+        self.assertEqual(router.calls, [])
+
+    def test_unavailable_default_does_not_choose_builtin(self):
+        router = FakeRouter()
+        result = router.switch(audio.DEFAULT, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(router.calls, [])
+        self.assertEqual(router.selected["output"], router.speakers)
+
+    def test_connects_only_exact_address_then_recovers_input(self):
+        router = FakeRouter()
+        router.outputs.remove(router.target)
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(router.calls[1], [router.bluetooth, "--connect", audio.ADDRESS])
+        self.assertEqual(result["input"], "External microphone")
+
+    def test_recovers_input_after_failed_connect(self):
+        router = FakeRouter()
+        router.outputs.remove(router.target)
+        router.fail_connect = True
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["input"], "External microphone")
+
+    def test_recovers_after_partial_switch_failure(self):
+        router = FakeRouter()
+        router.fail_switch = True
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["input"], "External microphone")
+        self.assertEqual(router.selected["system"], router.speakers)
+
+    def test_reports_fallback_only_when_saved_input_disappears(self):
+        router = FakeRouter()
+        router.missing_mic = True
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["input"], router.builtin["name"])
+        self.assertEqual(len(result["warnings"]), 1)
+
+    def test_failed_input_restoration_is_failure(self):
+        router = FakeRouter()
+        router.refuse_restore = True
+        self.assertEqual(router.switch(audio.SOUNDCORE, False)["status"], "failed")
+
+    def test_wrong_soundcore_address_is_rejected(self):
+        router = FakeRouter()
+        router.target["uid"] = "different-device:output"
+        self.assertEqual(router.switch(audio.SOUNDCORE, False)["status"], "failed")
+        self.assertEqual(router.calls, [])
+
+    def test_ambiguous_name_is_rejected_before_switch(self):
+        router = FakeRouter()
+        router.outputs.append(dict(router.target))
+        with self.assertRaises(audio.RoutingError):
+            router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(router.calls, [])
+
+    def test_include_system_selects_both_outputs(self):
+        router = FakeRouter()
+        result = router.switch(audio.SOUNDCORE, False, include_system=True)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(router.selected["system"], router.target)
+        self.assertEqual(result["input"], "External microphone")
+
+    def test_include_system_failure_recovers_original_alert_output(self):
+        router = FakeRouter()
+        router.fail_switch = True
+        result = router.switch(audio.SOUNDCORE, False, include_system=True)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(router.selected["system"], router.speakers)
+        self.assertEqual(result["input"], "External microphone")
+
+    def test_keeps_new_non_speaker_microphone_choice(self):
+        router = FakeRouter()
+        original_select = router.select
+        def select(kind, target):
+            original_select(kind, target)
+            if kind == "output":
+                router.selected["input"] = router.builtin
+        router.select = select
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["input"], router.builtin["name"])
+        self.assertIn("Kept microphone", result["warnings"][0])
+
+    def test_bose_alias_and_identity(self):
+        router = FakeRouter()
+        router.target = device(audio.BOSE, audio.BLUETOOTH_ADDRESSES[audio.BOSE].upper() + ":output", 4)
+        router.outputs = [router.speakers, router.target]
+        self.assertEqual(audio.resolve_target("bose"), audio.BOSE)
+        self.assertEqual(router.switch(audio.BOSE, False)["status"], "ok")
+
+    def test_selection_uses_stable_uid_in_setter_process(self):
+        router = audio.Router(1)
+        with patch.object(router, "run", return_value="") as run:
+            router.select("input", device("Mic", "StableMicUID", 83))
+            self.assertEqual(run.call_args.args[0], [router.audio, "-t", "input", "-u", "StableMicUID"])
+
+    def test_failed_restoration_reports_failure_without_retry(self):
+        router = FakeRouter()
+        original_select = router.select
+        input_attempts = 0
+        def select(kind, target):
+            nonlocal input_attempts
+            if kind == "input":
+                input_attempts += 1
+                if input_attempts == 1:
+                    return
+            original_select(kind, target)
+        router.select = select
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(input_attempts, 1)
+
+    def test_real_subprocess_timeout_is_bounded(self):
+        router = audio.Router(1)
+        with patch.object(audio.subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)) as run:
+            with self.assertRaises(audio.RoutingError):
+                router.run(["x"])
+            self.assertLessEqual(run.call_args.kwargs["timeout"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

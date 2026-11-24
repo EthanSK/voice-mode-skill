@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Switch Mac output quickly while preserving input; run with soundcore or default.
+
+Uses installed native-routing CLIs, never pairs devices or changes volume. Python's
+standard-library process timeouts keep a disconnected speaker from hanging a call.
+"""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from typing import Any
+
+SOUNDCORE = "Soundcore Motion Boom Plus"
+ADDRESS = "02-00-00-00-10-04"
+DEFAULT = "Scarlett 18i8 USB"
+BOSE = "Bose Flex 2 SoundLink"
+BLUETOOTH_ADDRESSES = {SOUNDCORE: ADDRESS, BOSE: "02-00-00-00-10-03"}
+
+
+def resolve_target(value: str) -> str:
+    # Ethan's “Kitchen Speaker” is the verified Soundcore, including on his M5.
+    return {"soundcore": SOUNDCORE, "kitchen": SOUNDCORE, "kitchen speaker": SOUNDCORE,
+            "default": DEFAULT, "scarlett": DEFAULT, "bose": BOSE}.get(value.casefold(), value)
+
+
+class RoutingError(Exception):
+    pass
+
+
+class Router:
+    def __init__(self, timeout: float) -> None:
+        self.deadline = time.monotonic() + timeout
+        self.audio = shutil.which("SwitchAudioSource") or "/opt/homebrew/bin/SwitchAudioSource"
+        self.bluetooth = shutil.which("blueutil") or "/opt/homebrew/bin/blueutil"
+
+    def run(self, argv: list[str]) -> str:
+        remaining = self.deadline - time.monotonic()
+        if remaining <= 0:
+            raise RoutingError("Audio switch timed out")
+        try:
+            result = subprocess.run(argv, capture_output=True, text=True, timeout=min(remaining, 8), check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise RoutingError(f"{Path(argv[0]).name}: {error}") from error
+        if result.returncode:
+            raise RoutingError(f"{Path(argv[0]).name}: {result.stderr.strip() or result.stdout.strip() or 'command failed'}")
+        return result.stdout.strip()
+
+    def devices(self, kind: str, current: bool = False) -> list[dict[str, Any]]:
+        raw = self.run([self.audio, "-c" if current else "-a", "-t", kind, "-f", "json"])
+        try:
+            devices = [json.loads(line) for line in raw.splitlines() if line.strip()]
+            if not devices or any(not all(key in device for key in ("name", "id", "uid")) for device in devices):
+                raise ValueError("missing device identity")
+            return devices
+        except (ValueError, TypeError) as error:
+            raise RoutingError(f"Invalid {kind} device response") from error
+
+    def current(self, kind: str) -> dict[str, Any]:
+        devices = self.devices(kind, True)
+        if len(devices) != 1:
+            raise RoutingError(f"Ambiguous current {kind}")
+        return devices[0]
+
+    def select(self, kind: str, device: dict[str, Any]) -> None:
+        self.run([self.audio, "-t", kind, "-u", str(device["uid"])])
+
+    def find(self, name: str) -> dict[str, Any] | None:
+        matches = [d for d in self.devices("output") if d["name"] == name]
+        if len(matches) > 1:
+            raise RoutingError(f"Multiple outputs named {name}; refusing ambiguous selection")
+        return matches[0] if matches else None
+
+    def restore(self, kind: str, saved: dict[str, Any]) -> str | None:
+        if self.current(kind)["uid"] == saved["uid"]:
+            return None
+        devices = self.devices("input" if kind == "input" else "output")
+        matches = [d for d in devices if d["uid"] == saved["uid"]]
+        fallback = False
+        if not matches and kind == "input":
+            # Existing voice policy: preserve the actual input, never assume the
+            # built-in mic is preferred; use it only if that saved input vanished.
+            matches = [d for d in devices if d["uid"] == "BuiltInMicrophoneDevice"]
+            fallback = True
+        if len(matches) != 1:
+            raise RoutingError(f"Cannot restore {kind}: {saved['name']} is unavailable")
+        self.select(kind, matches[0])
+        current = self.current(kind)
+        if current["uid"] == matches[0]["uid"]:
+            return f"Saved microphone unavailable; using {matches[0]['name']}" if fallback else None
+        if kind == "input" and current["name"] not in BLUETOOTH_ADDRESSES:
+            return f"Kept microphone selected during switch: {current['name']}"
+        raise RoutingError(f"{kind} restoration did not stick")
+
+    def switch(self, name: str, dry_run: bool, include_system: bool = False) -> dict[str, Any]:
+        # Snapshot BEFORE even connecting: Bluetooth connection itself may move input.
+        saved_input = self.current("input")
+        saved_system = self.current("system")
+        previous = self.current("output")
+        target = self.find(name)
+        address = BLUETOOTH_ADDRESSES.get(name)
+        if dry_run:
+            return {"status": "dry-run", "target": name, "available": target is not None,
+                    "output": previous["name"], "input": saved_input["name"],
+                    "would_connect": target is None and address is not None,
+                    "system": saved_system["name"], "include_system": include_system}
+        errors: list[str] = []
+        warnings: list[str] = []
+        target_uid = None
+        expected_system_uid = saved_system["uid"]
+        try:
+            if target is None and address:
+                connected = self.run([self.bluetooth, "--is-connected", address])
+                if connected not in ("0", "1"):
+                    raise RoutingError("Invalid Bluetooth connection response")
+                if connected == "0":
+                    self.run([self.bluetooth, "--connect", address])
+                # Wait only for actual CoreAudio enumeration; no fixed settling pause.
+                while target is None:
+                    target = self.find(name)
+            if target is None:
+                raise RoutingError(f"Output unavailable: {name}; current output left unchanged")
+            if address and target["uid"].lower() != address + ":output":
+                raise RoutingError(f"{name} address does not match the verified speaker")
+            target_uid = target["uid"]
+            if previous["uid"] != target_uid:
+                self.select("output", target)
+            if include_system and self.current("system")["uid"] != target_uid:
+                self.select("system", target)
+            if include_system:
+                expected_system_uid = target_uid
+        except RoutingError as error:
+            errors.append(str(error))
+        finally:
+            # Reserve a separate bounded recovery window even after connection timeout.
+            self.deadline = time.monotonic() + 4
+            # Keep the existing alert-output behavior unless both outputs were requested.
+            if errors:
+                expected_system_uid = saved_system["uid"]
+            restore_targets = [] if include_system and not errors else [("system", saved_system)]
+            restore_targets.append(("input", saved_input))
+            for kind, saved in restore_targets:
+                try:
+                    # Another ordinary input may be a new user choice. Repair known
+                    # Bluetooth speaker takeover without undoing that newer choice.
+                    current = self.current(kind)
+                    if kind == "input" and current["uid"] != saved["uid"] and current["name"] not in BLUETOOTH_ADDRESSES:
+                        warnings.append(f"Kept microphone selected during switch: {current['name']}")
+                        continue
+                    warning = self.restore(kind, saved)
+                    if warning:
+                        warnings.append(warning)
+                except RoutingError as error:
+                    errors.append(str(error))
+        output = self.current("output")
+        microphone = self.current("input")
+        if target_uid is not None and output["uid"] != target_uid:
+            errors.append(f"Output verification failed: {output['name']}")
+        system_output = self.current("system")
+        if system_output["uid"] != expected_system_uid:
+            errors.append("System-alert output verification failed")
+        if microphone["uid"] != saved_input["uid"] and not warnings:
+            errors.append(f"Microphone verification failed: {microphone['name']}")
+        return {"status": "failed" if errors else "ok", "output": output["name"],
+                "input": microphone["name"], "system": system_output["name"], "warnings": warnings, "errors": errors}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", help="soundcore, kitchen, default, scarlett, or exact output name")
+    parser.add_argument("--include-system", action="store_true", help="Select the same output for system-alert sounds")
+    parser.add_argument("--dry-run", action="store_true", help="Read devices only; do not connect or switch")
+    parser.add_argument("--timeout", type=float, default=10, help="Switch deadline in seconds (1–30), plus up to 4 seconds recovery")
+    args = parser.parse_args()
+    if not 1 <= args.timeout <= 30:
+        parser.error("timeout must be between 1 and 30 seconds")
+    name = resolve_target(args.target)
+    started = time.monotonic()
+    try:
+        # One transaction at a time; don't queue stale speaker requests behind a call.
+        flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
+        fd = os.open(Path(tempfile.gettempdir()) / f"codex-audio-output-{os.getuid()}.lock", flags, 0o600)
+        with os.fdopen(fd, "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            result = Router(args.timeout).switch(name, args.dry_run, args.include_system)
+    except (RoutingError, OSError) as error:
+        result = {"status": "failed", "errors": [str(error)]}
+    result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+    print(json.dumps(result))
+    return 1 if result["status"] == "failed" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

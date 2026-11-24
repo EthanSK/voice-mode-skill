@@ -1,0 +1,4 @@
+interface:
+  display_name: "Live Voice Mode"
+  short_description: "Coordinate live voice and restore chat titles after calls"
+  default_prompt: "Use $live-voice-mode to check H Chat command ownership before a fallback, coordinate live voice task work, preserve the coordinator's Voice title and emoji after the call, and mark separate chats derived from it with (from voice)."
