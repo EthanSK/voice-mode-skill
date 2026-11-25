@@ -1,6 +1,6 @@
 ---
 name: live-voice-mode
-description: Use during an active live Voice conversation with Ethan to answer questions, route requested work to its existing owner or a new named, pinned chat, and handle current-call controls including Bye Chat. New coordinators pin themselves before other tool work. Also use for Mac audio-output requests (including Kitchen Speaker, Soundcore or Scarlett) and voice-chat naming. Voice-only routing excludes ordinary text, dictation, quoted speech and ended calls.
+description: Use during an active live Voice conversation with Ethan to answer questions, check whether the current chat is on Ultrafast, route requested work to its existing owner or a new named, pinned chat, and handle current-call controls including Bye Chat. New coordinators pin themselves before other tool work. Also use for Mac audio-output requests (including Kitchen Speaker, Soundcore or Scarlett) and voice-chat naming. Voice-only routing excludes ordinary text, dictation, quoted speech and ended calls.
 ---
 
 # Live Voice Mode
@@ -44,6 +44,14 @@ Under Ethan's 6 and 17 November dispatch instruction, “anything other than cha
 For a speaker change during live Voice, apply [task ownership](#task-ownership-and-coordination) and the [H Chat command check](#h-chat-command-ownership-during-voice). The owning chat uses [switch-audio-output](../switch-audio-output/SKILL.md), including its fast script and microphone-preservation checks. Use that same audio skill for an explicit switch outside a live call. “Kitchen speaker” and “Soundcore” mean Soundcore Motion Boom Plus. “Default” means Scarlett 18i8 USB. Use Echo when Ethan explicitly requests it.
 
 For cooking, follow the [cooking speaker preference](../air-frying/SKILL.md#cooking-speaker): preserve the current output unless Ethan explicitly requests the kitchen speaker or Soundcore. User-corrected — 2026-11-14. Preserve the current microphone and app-specific choices when changing the output.
+
+## Checking the current Voice chat's speed
+
+User-requested — 2026-11-25: when asking whether this chat is on Ultrafast, “take a screenshot of the fucking window” and “look at the screenshot yourself”. Use a screenshot of the actual current Codex chat and inspect its visible speed indicator; inconclusive logs do not finish this check.
+
+- Resolve the exact current chat. If another chat or only floating Voice controls are visible, show the current chat through supported navigation before capturing it. Keep this agent-controlled: Ethan should not have to switch chats for the check. Follow [task ownership](#task-ownership-and-coordination), [own-app routing](../cross-task-coordination/SKILL.md#computer-use-on-the-app-hosting-this-ai), [display safeguards](../use-macbook-display/SKILL.md) and [screenshot capture](../screenshot/SKILL.md).
+- Match the real app owner and window in the live inventory; a similarly named helper, tiny overlay or another chat is not the target. Load the resulting image into vision and verify the chat identity and readable speed indicator. The coordinator must inspect it too when Ethan asks it to look itself. Correct a wrong capture rather than infer speed from it.
+- Report the visible selected speed separately from the backend speed actually used for an answering turn. Use exact-turn metadata for the latter under [response-preferences](../response-preferences/SKILL.md#closing-lines-and-notifications); a selected UI value alone does not prove the applied tier. Preserve model, speed, microphone, speaker and call state during this check unless Ethan separately asks to change them.
 
 ## Voice coordinator startup
 
