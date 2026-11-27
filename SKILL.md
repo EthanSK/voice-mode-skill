@@ -1,6 +1,6 @@
 ---
 name: live-voice-mode
-description: Use during an active live Voice conversation with Ethan to answer questions, check whether the current chat is on Ultrafast, route requested work to its existing owner or a new named, pinned chat, and handle current-call controls including Bye Chat. New coordinators pin themselves before other tool work. Also use for Mac audio-output requests (including Kitchen Speaker, Soundcore or Scarlett) and voice-chat naming. Voice-only routing excludes ordinary text, dictation, quoted speech and ended calls.
+description: Use during an active live Voice conversation with Ethan to answer questions, check whether the current chat is on Ultrafast, route requested work to its existing owner or a new named, pinned chat, handle current-call controls including Bye Chat, and identify H Chat-owned command fragments without treating them as conversational requests. New coordinators pin themselves before other tool work. Also use for Mac audio-output requests (including Kitchen Speaker, Soundcore or Scarlett) and voice-chat naming. Voice-only routing excludes ordinary text, dictation, quoted speech and ended calls.
 ---
 
 # Live Voice Mode
@@ -82,6 +82,8 @@ User-requested — 2026-11-13: “If I've got a voice mode running here, it shou
 Ethan, 20 November 2026: “check that H Chat hasn't done the action already and if not, do it yourself because it's a good fallback, but let me know, and tell the H Chat chat to fix it if it has an issue automatically so I don't need to do anything.” Apply this to every overlapping command, including app switching, browser video, music, speakers, Voice controls, navigation and zoom. Check the current utterance before dispatch, even when it is the last clause of a longer request. A bug report, quotation or mention is not a new command.
 
 Use [the H Chat command receipt procedure](references/hchat-command-ownership.md) for the exact utterance. For a new requested app, media or device action, pass the original utterance, coordinator identity, session/frame and available receipt to its [work chat](#task-ownership-and-coordination). A confirmed H Chat effect can close that action there without replay or extra success speech. Any further target inspection, fallback and failure diagnosis belong to the owner. Controls requiring the current call use the same receipt safeguards in its coordinator.
+
+User-requested — 2026-11-27: H Chat commands “should be ignored by you” “if it's been registered by H Chat”. When the exact-utterance receipt establishes recognition, treat that fragment as H Chat's command, not a new conversational request or a reason to ask whether to pause/mute. Keep the unrelated question. Recognition establishes command ownership, not successful dispatch or effect; use the linked receipt procedure and examples to resolve those separately.
 
 Acknowledging a phrase, submitting a key and verifying its effect are different. When fallback is warranted, tell Ethan what it did and automatically send the H Chat owner that one failure with its evidence. Preserve the rest of the utterance. Never send a second toggle or relative rewind when the first outcome is uncertain. Use a directional browser command for video. A system music key can act on Spotify instead.
 

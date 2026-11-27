@@ -1,10 +1,13 @@
 """Data-only tests for identifying a current user utterance in a live Voice rollout."""
 import importlib.util
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import uuid
+from unittest import mock
 
 spec = importlib.util.spec_from_file_location("hchat_command", Path(__file__).with_name("hchat-command.py"))
 command = importlib.util.module_from_spec(spec)
@@ -87,6 +90,230 @@ class FrameOwnership(unittest.TestCase):
         self.assertEqual(self.read()[2],98.5)
         self.speech(stamp=99,frame=str(uuid.uuid4()))
         with self.assertRaisesRegex(ValueError,"outOfOrderUserFrame"):self.read()
+
+    def delegation(self, text, history="assistant: Play video", role="user"):
+        self.append("response_item", {"type": "message", "role": role, "content": [{"type": "input_text",
+            "text": f"<realtime_delegation>\n<input>{text}</input>\n"
+                    f"<transcript_delta>{history}</transcript_delta>\n</realtime_delegation>"}]})
+
+    def pieces(self, texts, stamps):
+        ids = [str(uuid.uuid4()) for _ in texts]
+        for text, stamp, frame in zip(texts, stamps, ids):
+            self.speech(text, stamp, frame)
+        return ids
+
+    def invoke(self, text, now, claim=False, action="silenceSpeakers"):
+        output = io.StringIO()
+        argv = ["hchat-command.py", "--thread", self.thread, "--utterance", text, "--action", action]
+        if claim:
+            argv.append("--claim")
+        replies = [mock.Mock(stdout="1\n"), mock.Mock(stdout="confirmed\n")]
+        with mock.patch.object(command, "rollout", return_value=self.path), \
+             mock.patch.object(command.time, "time", return_value=now), \
+             mock.patch.object(command.subprocess, "run", side_effect=replies) as native, \
+             mock.patch("sys.argv", argv), contextlib.redirect_stdout(output):
+            code = command.main()
+        return code, json.loads(output.getvalue()), native
+
+    def test_observed_three_fragment_delegation_is_bound_not_action_permission(self):
+        # Observed 2026-11-27 shape; fixture IDs are synthetic, clocks/words are retained.
+        # Found and fixed by GPT-6.1 Sol.
+        text = "Pause the video before you reply. Play video. What's your name? My name... Mute chat"
+        stamps = [1795741215.133, 1795741215.345, 1795741221.062]
+        ids = self.pieces([" Pause the", " video before you reply. Play video. What's your name? My name... Mute", " chat"], stamps)
+        self.delegation(text)
+        bound = command.user_binding(self.path, self.thread, text, 1795741222.893, "silenceSpeakers")
+        self.assertEqual([f.id for f in bound.frames], ids)
+        self.assertEqual([f.stamp for f in bound.frames], stamps)
+        self.assertEqual(bound.frame, ids[-1])
+        self.assertLessEqual(bound.end - bound.start, 7)
+        self.assertFalse(bound.claim_eligible)
+        code, result, native = self.invoke(text, 1795741222.893, claim=True)
+        self.assertEqual((code, result["reason"]), (1, "ambiguousSplitUtterance"))
+        native.assert_not_called()
+
+    def test_split_native_check_keeps_existing_wire_and_frame_metadata(self):
+        ids = self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        code, result, native = self.invoke("Mute chat", 102)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "confirmed")  # Inert native reply, not a real mute.
+        self.assertEqual([f["id"] for f in result["frames"]], ids)
+        args = native.call_args_list[1].args[0]
+        self.assertEqual(args[1:5], ["--voice-command-receipt", self.thread, self.session, ids[-1]])
+        self.assertEqual(args[-1], "check")
+        self.assertLessEqual(float(args[6]) - float(args[5]), 7)
+
+    def test_short_unique_split_with_previous_boundary_can_request_single_claim(self):
+        self.speech("Earlier unrelated speech", 90, frame=str(uuid.uuid4()))
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        code, result, native = self.invoke("Mute chat", 102, claim=True)
+        self.assertEqual(code, 0)
+        self.assertTrue(result["claim_eligible"])
+        self.assertEqual(native.call_args_list[1].args[0][-1], "claim")
+        self.assertEqual(native.call_count, 2)
+
+    def test_startup_split_keeps_original_longer_lag_and_is_check_only(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        bound = command.user_binding(self.path, self.thread, "Mute chat", 102)
+        self.assertFalse(bound.claim_eligible)
+        self.assertLessEqual(bound.end - bound.start, 7)
+
+    def test_repeated_split_groups_preserve_overlap_veto(self):
+        self.pieces(["Mute", " chat"], [97, 98])
+        self.delegation("Mute chat")
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        with self.assertRaisesRegex(ValueError, "overlappingRepeat"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_unrelated_middle_fragment_is_not_skipped(self):
+        self.pieces(["Mute", "Unrelated speech", " chat"], [99, 100, 101])
+        self.delegation("Mute chat")
+        with self.assertRaisesRegex(ValueError, "ambiguousUserFrame"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_without_authoritative_input_fragments_are_not_joined(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        with self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_assistant_or_history_is_not_delegation_input(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat", role="assistant")
+        with self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+        self.delegation("Something else", history="user: Mute chat")
+        with self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_actual_historical_retries_stay_stale_and_superseded(self):
+        self.pieces(["Mute", " chat"], [1795741215.345, 1795741221.062])
+        self.delegation("Mute chat")
+        self.speech("New unrelated speech", stamp=1795741246.419, frame=str(uuid.uuid4()))
+        for now in [1795741264.615, 1795741275.863]:
+            with self.subTest(now=now), self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+                command.user_binding(self.path, self.thread, "Mute chat", now)
+
+    def test_delegation_does_not_reset_freshness(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        for now in [99, 141.001]:
+            with self.subTest(now=now), self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+                command.user_binding(self.path, self.thread, "Mute chat", now)
+        self.assertEqual(command.user_binding(self.path, self.thread, "Mute chat", 141).frame,
+                         command.user_binding(self.path, self.thread, "Mute chat", 102).frame)
+
+    def test_ascii_curly_and_assistant_interleave_keep_same_input(self):
+        ids = self.pieces(["What's", " this?"], [100, 101])
+        self.speech("Mute chat", stamp=101.5, role="assistant")
+        self.delegation("What's this?", history="assistant: Mute chat")
+        bound = command.user_binding(self.path, self.thread, "What’s this?", 102)
+        self.assertEqual([f.id for f in bound.frames], ids)
+
+    def test_newer_user_frame_invalidates_even_an_identical_old_group(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        self.speech("Mute chat", stamp=102, frame=str(uuid.uuid4()))
+        with self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+            command.user_binding(self.path, self.thread, "Mute chat", 103)
+
+    def test_closed_session_and_wrong_thread_reject_split_input(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        with self.assertRaisesRegex(ValueError, "noLiveUserFrame"):
+            command.user_binding(self.path, str(uuid.uuid4()), "Mute chat", 102)
+        self.append("realtime_item", {"type": "realtime_session_closed", "realtime_session_id": self.session})
+        with self.assertRaisesRegex(ValueError, "noLiveUserFrame"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_cannot_join_sessions_or_cross_unrelated_user_fragment(self):
+        self.speech("Mute", 100)
+        self.session = str(uuid.uuid4())
+        self.speech(" chat", 101, frame=str(uuid.uuid4()))
+        self.delegation("Mute chat")
+        with self.assertRaisesRegex(ValueError, "ambiguousUserFrame"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_nonunique_empty_prefix_and_out_of_order_are_closed(self):
+        self.pieces(["", "Mute", " chat"], [99, 100, 101])
+        self.delegation("Mute chat")
+        with self.assertRaisesRegex(ValueError, "ambiguousUserFrame"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+        self.path.write_text("")
+        self.append("session_meta", {"id": self.thread})
+        self.pieces(["Mute", " chat"], [101, 100])
+        self.delegation("Mute chat")
+        with self.assertRaisesRegex(ValueError, "outOfOrderUserFrame"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_repeated_or_opposing_media_directions_never_claim(self):
+        for text in ["Pause video. Play video", "Play video. Play video"]:
+            self.path.write_text("")
+            self.append("session_meta", {"id": self.thread})
+            left, right = text.split(". ")
+            self.pieces([left, " " + right], [100, 101])
+            self.delegation(text)
+            code, result, native = self.invoke(text, 102, claim=True, action="playVideoPhrase")
+            expected = "overlappingRepeat" if left == right else "ambiguousSplitUtterance"
+            self.assertEqual((code, result["reason"]), (1, expected))
+            native.assert_not_called()
+
+    def test_single_direction_is_not_double_counted(self):
+        for text in ["Pause video", "Play the music"]:
+            self.assertFalse(command.repeated_media(command.words(text)))
+
+    def test_same_id_new_revision_cannot_revive_a_delegation(self):
+        ids = self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        self.speech(" chat", 102, frame=ids[-1])
+        with self.assertRaisesRegex(ValueError, "staleOrDifferent"):
+            command.user_binding(self.path, self.thread, "Mute chat", 103)
+
+    def test_close_id_case_does_not_hide_closed_session(self):
+        self.pieces(["Mute", " chat"], [100, 101])
+        self.delegation("Mute chat")
+        self.append("realtime_item", {"type": "realtime_session_closed", "realtime_session_id": self.session.upper()})
+        with self.assertRaisesRegex(ValueError, "noLiveUserFrame"):
+            command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_repeated_fragments_and_tied_clocks_are_uncertain(self):
+        for texts, stamps, expected in [(["Mute", "Mute"], [100, 101], "overlappingRepeat"),
+                                       (["Mute", " chat"], [100, 100], "outOfOrderUserFrame")]:
+            self.path.write_text("")
+            self.append("session_meta", {"id": self.thread})
+            self.pieces(texts, stamps)
+            self.delegation(" ".join(texts))
+            with self.assertRaisesRegex(ValueError, expected):
+                command.user_binding(self.path, self.thread, " ".join(texts), 102)
+
+    def test_boolean_or_nonfinite_observation_is_not_a_clock(self):
+        for stamp in (True, float("inf"), float("nan")):
+            self.path.write_text("")
+            self.append("session_meta", {"id": self.thread})
+            self.append("realtime_item", {"type": "frame", "id": self.frame,
+                "realtime_session_id": self.session, "observed_at_ms": stamp,
+                "channels": {"voice_transcript": {"role": "user", "text": "Mute chat"}}})
+            with self.assertRaisesRegex(ValueError, "invalidUserFrame"):
+                command.user_binding(self.path, self.thread, "Mute chat", 102)
+
+    def test_fragment_retention_limit_is_finite_and_does_not_drop_words(self):
+        for size in (64, 65):
+            self.path.write_text("")
+            self.append("session_meta", {"id": self.thread})
+            texts = [f"word{i}" for i in range(size)]
+            ids = self.pieces(texts, [100 + i / 10 for i in range(size)])
+            text = " ".join(texts)
+            self.delegation(text)
+            if size == 64:
+                bound = command.user_binding(self.path, self.thread, text, 107)
+                self.assertEqual([f.id for f in bound.frames], ids)
+                self.assertFalse(bound.claim_eligible)
+            else:
+                with self.assertRaisesRegex(ValueError, "ambiguousUserFrame"):
+                    command.user_binding(self.path, self.thread, text, 107)
 
 
 if __name__ == "__main__":
