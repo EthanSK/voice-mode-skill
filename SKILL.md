@@ -89,7 +89,7 @@ Acknowledging a phrase, submitting a key and verifying its effect are different.
 
 ### Reading Codex Voice mute state
 
-User-requested — 2026-11-14: Agent Flow should first read and verify Codex Voice's microphone and speaker state when recording starts and stops, within a short budget of “maybe few hundred milliseconds”. If it can't verify or read the state, it falls back to the shortcut. This should work with the floating controls, the main Voice chat controls, and the floating controls while another chat is selected, without noticeable delay. Read [Codex Voice UI state](references/codex-voice-ui-state.md) before designing, debugging or testing anything that reads or changes a live call's mute state. It holds the verified control shapes, lifecycle detection limits, and safety and test rules.
+Read [Codex Voice UI state](references/codex-voice-ui-state.md) before designing, debugging or testing anything that reads or changes a live call's mute state. It owns the latest28November Agent Flow state-preserving recording request, H Chat's separate explicit-toggle policy, older reader decisions, verified control shapes, lifecycle limits and safety rules. Apply the latest scoped request before historical guidance; verify actual source, installation and readability rather than merely re-enabling the old exposure/readback path. User-corrected — 2026-11-28.
 
 ## Direct answers in live voice
 
