@@ -197,6 +197,34 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(result["status"], "failed")
         self.assertEqual(input_attempts, 1)
 
+    def test_already_preserved_routes_leave_budget_for_final_verification(self):
+        # Real incident: output write succeeded, then final output read timed out.
+        # Simulate process-read cost without sleeping or touching an audio device.
+        clock = [100.0]
+        with patch.object(audio.time, "monotonic", side_effect=lambda: clock[0]):
+            class MeasuredRouter(FakeRouter):
+                def __init__(self):
+                    super().__init__()
+                    self.deadline = clock[0] + 10
+                    self.reads = []
+                def current(self, kind):
+                    if clock[0] + 0.65 > self.deadline:
+                        raise audio.RoutingError("Final verification deadline exhausted")
+                    clock[0] += 0.65
+                    self.reads.append(kind)
+                    return self.selected[kind]
+                def select(self, kind, target):
+                    self.calls.append((kind, target["uid"]))
+                    self.selected[kind] = target
+            router = MeasuredRouter()
+            result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["output"], audio.SOUNDCORE)
+        self.assertEqual(result["input"], "External microphone")
+        self.assertEqual(router.calls, [("output", router.target["uid"])])
+        self.assertEqual(router.reads[-3:], ["output", "input", "system"])
+        self.assertEqual(len(router.reads), 8)  # 3 admission + 2 preservation + 3 fresh final
+
     def test_real_subprocess_timeout_is_bounded(self):
         router = audio.Router(1)
         with patch.object(audio.subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)) as run:

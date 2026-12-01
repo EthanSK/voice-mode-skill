@@ -151,6 +151,12 @@ class Router:
                     # Another ordinary input may be a new user choice. Repair known
                     # Bluetooth speaker takeover without undoing that newer choice.
                     current = self.current(kind)
+                    # Reuse this read when the route is already preserved. Calling
+                    # restore() would immediately repeat it and consume the bounded
+                    # recovery budget before the three fresh final verifications.
+                    # No write is needed; final readback still detects later changes.
+                    if current["uid"] == saved["uid"]:
+                        continue
                     if kind == "input" and current["uid"] != saved["uid"] and current["name"] not in BLUETOOTH_ADDRESSES:
                         warnings.append(f"Kept microphone selected during switch: {current['name']}")
                         continue
