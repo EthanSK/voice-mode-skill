@@ -74,7 +74,7 @@ User-corrected — 2026-11-05: “just because I'm on a call” does not mean H 
 
 ### Cross-device duplicate calls
 
-User-requested — 2026-11-13: “If I've got a voice mode running here, it should end the voice mode on the M1.” Prefer the M5 when both Macs have Voice active. H Chat owns the automatic startup check on the configured pair, including Voice opened directly in Codex. For a requested peer status check, overlap diagnosis or recovery, [route the task](#task-ownership-and-coordination) before inspecting either device. The owning chat uses [the duplicate-call procedure](references/duplicate-voice-calls.md), including its checks before repeating work the other Mac may already have handled. Clear sign-offs for the current call still take immediate priority.
+User-requested — 2026-11-13: “If I've got a voice mode running here, it should end the voice mode on the M1.” Prefer the primary M4 Max MacBook Pro when both Macs have Voice active (recorded as the M5, which Ethan is giving up; user-requested rename — 2026-12-02). H Chat owns the automatic startup check on the configured pair, including Voice opened directly in Codex. For a requested peer status check, overlap diagnosis or recovery, [route the task](#task-ownership-and-coordination) before inspecting either device. The owning chat uses [the duplicate-call procedure](references/duplicate-voice-calls.md), including its checks before repeating work the other Mac may already have handled. Clear sign-offs for the current call still take immediate priority.
 
 ## H Chat command ownership during Voice
 

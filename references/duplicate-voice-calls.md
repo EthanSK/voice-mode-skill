@@ -1,6 +1,6 @@
-# Duplicate Voice calls on the M5 and M1
+# Duplicate Voice calls on the M4 Max and M1
 
-H Chat owns startup priority on the configured pair. The M5 keeps its active call and the M1 yields, including when a call starts directly from Codex. This supersedes the 11 November coordinator-driven startup check and its time-of-day preference while the M5 has a call. A lone M1 call can run normally.
+H Chat owns startup priority on the configured pair. The primary M4 Max MacBook Pro keeps its active call and the M1 yields, including when a call starts directly from Codex. This supersedes the 11 November coordinator-driven startup check and its time-of-day preference while the M4 Max has a call. This rule was recorded for the M5 MacBook Pro; Ethan's 2 December rename moves it to the M4 Max. A lone M1 call can run normally.
 
 ## Check the paired Macs
 
