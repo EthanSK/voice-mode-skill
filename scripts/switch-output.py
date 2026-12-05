@@ -26,7 +26,7 @@ BLUETOOTH_ADDRESSES = {SOUNDCORE: ADDRESS, BOSE: "02-00-00-00-10-03"}
 
 
 def resolve_target(value: str) -> str:
-    # Ethan's “Kitchen Speaker” is the verified Soundcore, including on his M5.
+    # Ethan calls the Soundcore “Kitchen Speaker”.
     return {"soundcore": SOUNDCORE, "kitchen": SOUNDCORE, "kitchen speaker": SOUNDCORE,
             "default": DEFAULT, "scarlett": DEFAULT, "bose": BOSE}.get(value.casefold(), value)
 
