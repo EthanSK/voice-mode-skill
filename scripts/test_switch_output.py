@@ -1,11 +1,20 @@
-"""Exercise routing side effects without touching live audio or Bluetooth."""
+"""Inert switch-output regression tests; run with python3 scripts/test_switch_output.py.
+
+Extends the existing 20 cases, including the bounded final-verification budget. Every
+subprocess is forbidden; HELPER_UNDER_TEST supports a private candidate path.
+"""
 import importlib.util
+import contextlib
+import io
+import json
+import os
+import tempfile
 from pathlib import Path
 import subprocess
 import unittest
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location("audio", Path(__file__).with_name("switch-output.py"))
+spec = importlib.util.spec_from_file_location("audio", Path(os.environ.get("HELPER_UNDER_TEST", str(Path(__file__).with_name("switch-output.py")))))
 audio = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audio)
 
@@ -121,6 +130,8 @@ class RoutingTests(unittest.TestCase):
         result = router.switch(audio.SOUNDCORE, False)
         self.assertEqual(result["input"], router.builtin["name"])
         self.assertEqual(len(result["warnings"]), 1)
+        self.assertEqual(result["status"], "failed")
+        self.assertTrue(result["output_verified"])
 
     def test_failed_input_restoration_is_failure(self):
         router = FakeRouter()
@@ -164,9 +175,11 @@ class RoutingTests(unittest.TestCase):
                 router.selected["input"] = router.builtin
         router.select = select
         result = router.switch(audio.SOUNDCORE, False)
-        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["status"], "failed")
         self.assertEqual(result["input"], router.builtin["name"])
         self.assertIn("Kept microphone", result["warnings"][0])
+        self.assertTrue(result["output_verified"])
+        self.assertFalse(any(kind == "input" for kind, uid in router.calls))
 
     def test_bose_alias_and_identity(self):
         router = FakeRouter()
@@ -196,6 +209,76 @@ class RoutingTests(unittest.TestCase):
         result = router.switch(audio.SOUNDCORE, False)
         self.assertEqual(result["status"], "failed")
         self.assertEqual(input_attempts, 1)
+
+    def test_paired_takeover_and_explicit_same_headset_choice_are_unconfirmed(self):
+        for cause in ("automatic takeover", "explicit concurrent same-headset choice"):
+            with self.subTest(cause=cause):
+                router = FakeRouter()
+                router.target = device("Example Bluetooth Headset", "headset:output", 10)
+                headset_input = device("Example Bluetooth Headset", "headset:input", 11)
+                router.outputs = [router.speakers, router.target]
+                router.inputs.append(headset_input)
+                original_select = router.select
+                def select(kind, target):
+                    original_select(kind, target)
+                    if kind == "output":
+                        router.selected["input"] = headset_input
+                router.select = select
+                result = router.switch(router.target["name"], False)
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["input"], headset_input["name"])
+                self.assertEqual(result["output"], router.target["name"])
+                self.assertTrue(result["output_verified"])
+                self.assertIn("Microphone verification failed", result["errors"][0])
+                self.assertFalse(any(kind == "input" for kind, uid in router.calls))
+
+    def test_same_output_name_with_wrong_uid_is_not_verified(self):
+        router = FakeRouter()
+        original_select = router.select
+        def select(kind, target):
+            original_select(kind, target)
+            if kind == "output":
+                router.selected["output"] = device(target["name"], "different-output-uid", 17)
+        router.select = select
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["output"], router.target["name"])
+        self.assertFalse(result["output_verified"])
+        self.assertEqual(result["input"], router.mic["name"])
+
+    def test_ordinary_choice_after_restore_is_unconfirmed_without_retry(self):
+        router = FakeRouter()
+        original_select = router.select
+        def select(kind, target):
+            original_select(kind, target)
+            if kind == "input":
+                router.selected["input"] = router.builtin
+        router.select = select
+        result = router.switch(audio.SOUNDCORE, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["input"], router.builtin["name"])
+        self.assertTrue(result["output_verified"])
+        self.assertEqual(sum(kind == "input" for kind, uid in router.calls), 1)
+
+    def test_cli_returns_failure_when_microphone_preservation_is_unconfirmed(self):
+        router = FakeRouter()
+        original_select = router.select
+        def select(kind, target):
+            original_select(kind, target)
+            if kind == "output":
+                router.selected["input"] = router.builtin
+        router.select = select
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(audio.tempfile, "gettempdir", return_value=temporary), \
+                patch.object(audio, "Router", return_value=router), \
+                patch.object(audio.sys, "argv", ["switch-output.py", "kitchen"]), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(audio.main(), 1)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["status"], "failed")
+        self.assertTrue(result["output_verified"])
+        self.assertFalse(any(kind == "input" for kind, uid in router.calls))
 
     def test_already_preserved_routes_leave_budget_for_final_verification(self):
         # Real incident: output write succeeded, then final output read timed out.
@@ -234,4 +317,5 @@ class RoutingTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    with patch.object(subprocess, "run", side_effect=AssertionError("Live subprocess forbidden")):
+        unittest.main()

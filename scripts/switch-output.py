@@ -167,15 +167,19 @@ class Router:
                     errors.append(str(error))
         output = self.current("output")
         microphone = self.current("input")
-        if target_uid is not None and output["uid"] != target_uid:
+        output_verified = target_uid is not None and output["uid"] == target_uid
+        if target_uid is not None and not output_verified:
             errors.append(f"Output verification failed: {output['name']}")
         system_output = self.current("system")
         if system_output["uid"] != expected_system_uid:
             errors.append("System-alert output verification failed")
-        if microphone["uid"] != saved_input["uid"] and not warnings:
+        # A retained newer mic or fallback is not proof the saved input survived.
+        # Keep its route, but report uncertainty. Found and fixed by GPT-6.1 Sol.
+        if microphone["uid"] != saved_input["uid"]:
             errors.append(f"Microphone verification failed: {microphone['name']}")
         return {"status": "failed" if errors else "ok", "output": output["name"],
-                "input": microphone["name"], "system": system_output["name"], "warnings": warnings, "errors": errors}
+                "input": microphone["name"], "system": system_output["name"],
+                "output_verified": output_verified, "warnings": warnings, "errors": errors}
 
 
 def main() -> int:
