@@ -36,6 +36,8 @@ User-requested — 2026-11-30: “All work goes to new chats from now on” and 
 - **Answer conversational questions directly** from what is already known. In a mixed request, give the available [spoken answer](#direct-answers-in-live-voice) and route the work.
 - **Keep current-call controls and coordination in Voice.** A platform control that requires this call stays with the coordinator. An explicit request to end this call takes immediate priority under [Ending the voice call](#ending-the-voice-call). Checking or controlling a different call, switching Mac speakers and controlling media go through the work-chat rule. The coordinator handles chat creation, pin verification, handoff, monitoring and relaying decisions and results under [Dispatch and monitor work chats](#dispatch-and-monitor-work-chats).
 
+When the Voice coordinator is a Claude model and something is hard or unavailable from that seat, especially Computer Use, read [Claude coordinator fallback](references/claude-coordinator.md) and hand it to a new GPT work chat. User-requested — 2026-12-06.
+
 Only the owning work chat may start domain workers, including Computer Use helpers. A subagent, side chat or hidden browser handoff inside Voice cannot substitute for the user-visible work chat. If creation or contact is blocked, report what is pending and keep the evidence for handoff.
 
 ## Mac audio output
