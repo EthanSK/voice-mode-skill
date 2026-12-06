@@ -69,8 +69,20 @@ class FakeRouter(audio.Router):
 
 
 class RoutingTests(unittest.TestCase):
-    def test_kitchen_speaker_alias(self):
-        self.assertEqual(audio.resolve_target("Kitchen Speaker"), audio.SOUNDCORE)
+    def test_kitchen_and_sonos_aliases_select_new_speaker(self):
+        for alias in ("Kitchen", "Kitchen Speaker", "Kitchen Speakers", " Sonos "):
+            with self.subTest(alias=alias):
+                self.assertEqual(audio.resolve_target(alias), audio.SONOS)
+        self.assertEqual(audio.resolve_target("Soundcore"), audio.SOUNDCORE)
+
+    def test_disconnected_sonos_uses_its_own_bluetooth_address(self):
+        router = FakeRouter()
+        router.target = device(audio.SONOS, "02-00-00-00-10-01:output", 6)
+        result = router.switch(audio.resolve_target("Sonos"), False)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["output"], audio.SONOS)
+        self.assertEqual(result["input"], router.mic["name"])
+        self.assertIn([router.bluetooth, "--connect", "02-00-00-00-10-02"], router.calls)
 
     def test_restores_actual_external_input_and_alert_output(self):
         router = FakeRouter()
@@ -272,7 +284,7 @@ class RoutingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, \
                 patch.object(audio.tempfile, "gettempdir", return_value=temporary), \
                 patch.object(audio, "Router", return_value=router), \
-                patch.object(audio.sys, "argv", ["switch-output.py", "kitchen"]), \
+                patch.object(audio.sys, "argv", ["switch-output.py", "soundcore"]), \
                 contextlib.redirect_stdout(output):
             self.assertEqual(audio.main(), 1)
         result = json.loads(output.getvalue())

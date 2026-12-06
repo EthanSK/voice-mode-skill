@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Switch Mac output quickly while preserving input; run with soundcore or default.
+"""Switch Mac output quickly while preserving input.
 
 Uses installed native-routing CLIs, never pairs devices or changes volume. Python's
 standard-library process timeouts keep a disconnected speaker from hanging a call.
@@ -20,15 +20,28 @@ from typing import Any
 
 SOUNDCORE = "Soundcore Motion Boom Plus"
 ADDRESS = "02-00-00-00-10-04"
+SONOS = "Kitchen (SONOS 1F88)"
 DEFAULT = "Scarlett 18i8 USB"
 BOSE = "Bose Flex 2 SoundLink"
-BLUETOOTH_ADDRESSES = {SOUNDCORE: ADDRESS, BOSE: "02-00-00-00-10-03"}
+BLUETOOTH_ADDRESSES = {
+    SOUNDCORE: ADDRESS,
+    SONOS: "02-00-00-00-10-02",
+    BOSE: "02-00-00-00-10-03",
+}
 
 
 def resolve_target(value: str) -> str:
-    # Ethan calls the Soundcore “Kitchen Speaker”.
-    return {"soundcore": SOUNDCORE, "kitchen": SOUNDCORE, "kitchen speaker": SOUNDCORE,
-            "default": DEFAULT, "scarlett": DEFAULT, "bose": BOSE}.get(value.casefold(), value)
+    # Ethan calls the new Sonos “Kitchen” or “Sonos”. Soundcore keeps its own name.
+    return {
+        "kitchen": SONOS,
+        "kitchen speaker": SONOS,
+        "kitchen speakers": SONOS,
+        "sonos": SONOS,
+        "soundcore": SOUNDCORE,
+        "default": DEFAULT,
+        "scarlett": DEFAULT,
+        "bose": BOSE,
+    }.get(value.strip().casefold(), value)
 
 
 class RoutingError(Exception):
@@ -184,7 +197,7 @@ class Router:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", help="soundcore, kitchen, default, scarlett, or exact output name")
+    parser.add_argument("target", help="kitchen, sonos, soundcore, default, scarlett, bose, or exact output name")
     parser.add_argument("--include-system", action="store_true", help="Select the same output for system-alert sounds")
     parser.add_argument("--dry-run", action="store_true", help="Read devices only; do not connect or switch")
     parser.add_argument("--timeout", type=float, default=10, help="Switch deadline in seconds (1–30), plus up to 4 seconds recovery")

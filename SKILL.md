@@ -49,9 +49,9 @@ Only the owning work chat may start domain workers, including Computer Use helpe
 
 ## Mac audio output
 
-For a speaker change during live Voice, apply [task ownership](#task-ownership-and-coordination) and the [H Chat command check](#h-chat-command-ownership-during-voice). The owning chat uses [switch-audio-output](../switch-audio-output/SKILL.md), including its fast script and microphone-preservation checks. Use that same audio skill for an explicit switch outside a live call. “Kitchen speaker” and “Soundcore” mean Soundcore Motion Boom Plus. “Default” means Scarlett 18i8 USB. Use Echo when Ethan explicitly requests it.
+For a speaker change during live Voice, apply [task ownership](#task-ownership-and-coordination) and the [H Chat command check](#h-chat-command-ownership-during-voice). The owning chat uses the device aliases and microphone-preservation checks in [switch-audio-output](../switch-audio-output/SKILL.md). Use that same audio skill for an explicit switch outside a live call. Use Echo when Ethan explicitly requests it.
 
-If the kitchen Soundcore stutters, lead with the [first check in the audio skill](../switch-audio-output/SKILL.md#soundcore-stuttering-quiet-or-misplaced-audio) before changing routes or pursuing another fix.
+If the Soundcore stutters, lead with the [first check in the audio skill](../switch-audio-output/SKILL.md#soundcore-stuttering-quiet-or-misplaced-audio) before changing routes or pursuing another fix.
 
 For cooking, follow the [cooking speaker preference](../air-frying/SKILL.md#cooking-speaker): preserve the current output unless Ethan explicitly requests the kitchen speaker or Soundcore. User-corrected — 2026-11-14. Preserve the current microphone and app-specific choices when changing the output.
 
