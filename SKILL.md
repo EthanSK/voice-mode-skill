@@ -1,6 +1,6 @@
 ---
 name: live-voice-mode
-description: Use during an active live Voice conversation for prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership, Mac audio-output requests and voice-chat naming. Voice-only behavior excludes ordinary text, dictation, quoted speech and ended calls.
+description: Use during an active live Voice conversation for prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Voice-only behavior excludes ordinary text, dictation, quoted speech and ended calls.
 ---
 
 # Live Voice Mode
@@ -36,14 +36,6 @@ Live-call instructions below apply only while an actual live voice conversation 
 Use supported native Codex behavior and agent judgment for ordinary chat creation and coordination. Honor Ethan's explicit requests for a new chat, a message or a particular destination. Preserve established project/source ownership and one executor for overlapping changes or actions. Do not impose a separate chat per Voice request, a special coordinator/worker division, or custom waiting and report-back choreography. Avoid unnecessary routine interruptions. User-corrected — 2026-12-07.
 
 Answer questions promptly from available evidence, including quick checks when useful. Respect Ethan's chosen device; do not proactively sweep other Macs for ordinary owner discovery. These preferences do not change tool permissions, action-specific approvals or H Chat's no-duplicate-action checks.
-
-## Mac audio output
-
-For a speaker change during live Voice, apply the [H Chat command check](#h-chat-command-ownership-during-voice) and use the device aliases and microphone-preservation checks in [switch-audio-output](../switch-audio-output/SKILL.md). Use that same audio skill for an explicit switch outside a live call. Use Echo when Ethan explicitly requests it.
-
-If the Soundcore stutters, lead with the [first check in the audio skill](../switch-audio-output/SKILL.md#soundcore-stuttering-quiet-or-misplaced-audio) before changing routes or pursuing another fix.
-
-For cooking, follow the [cooking speaker preference](../air-frying/SKILL.md#cooking-speaker): preserve the current output unless Ethan explicitly requests the kitchen speaker or Soundcore. User-corrected — 2026-11-14. Preserve the current microphone and app-specific choices when changing the output.
 
 ## Checking the current Voice chat's speed
 
