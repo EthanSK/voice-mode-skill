@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>live-voice-mode · phone manners for your Codex agent</title>
+  <meta name="description" content="A Codex skill that guides an agent in live Voice conversations: short answers, quick repeats, finishing cut-off sentences, acting only on your speech, and ending calls only on an explicit sign-off.">
+  <link rel="canonical" href="https://ethansk.github.io/skill-live-voice-mode/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="live-voice-mode · phone manners for your Codex agent">
+  <meta property="og:description" content="Instructions that help an agent behave well in a live Voice conversation. Install it by asking your agent in one sentence.">
+  <meta property="og:url" content="https://ethansk.github.io/skill-live-voice-mode/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect class="bm-bg" width="32" height="32" rx="8"/>
+          <rect class="bm-bar" x="7" y="12" width="3" height="8" rx="1.5"/>
+          <rect class="bm-bar" x="12" y="8" width="3" height="16" rx="1.5"/>
+          <rect class="bm-bar" x="17" y="5" width="3" height="22" rx="1.5"/>
+          <rect class="bm-accent" x="22" y="11" width="3" height="10" rx="1.5"/>
+        </svg>
+        <span>live-voice-mode</span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul class="nav">
+          <li><a href="#habits">Habits</a></li>
+          <li><a href="#scope">Scope</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#adapt">Adapt</a></li>
+          <li><a href="#extras">Extras</a></li>
+          <li><a href="#updates">Updates</a></li>
+          <li><a class="nav-gh" href="https://github.com/EthanSK/skill-live-voice-mode">GitHub <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A Codex skill for live Voice</p>
+          <h1 id="hero-title">Phone manners <em>for your agent.</em></h1>
+          <p class="lede"><code class="inline-code">live-voice-mode</code> tells an AI agent how to behave on a live Voice call: answer briefly, repeat quickly, finish a cut-off sentence, ignore background audio, and hang up only when you clearly say goodbye.</p>
+          <p class="hero-note">
+            <span class="tag">Instructions, not audio</span>
+            <span>Live Voice comes from your host. This skill doesn't add a microphone, speech engine or call features. It only changes how the agent behaves during the call.</span>
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#install">Install in one sentence <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="https://github.com/EthanSK/skill-live-voice-mode">View source on GitHub</a>
+          </div>
+        </div>
+
+        <figure class="callcard" aria-labelledby="callcard-caption">
+          <div class="callcard-bar">
+            <span class="callcard-title"><span class="dot" aria-hidden="true"></span>Example call</span>
+            <span>Annotated</span>
+          </div>
+
+          <svg class="wave" viewBox="0 0 600 64" aria-hidden="true" focusable="false">
+            <g class="w-you">
+              <rect x="3" y="27" width="4" height="10" rx="2"/><rect x="13" y="21" width="4" height="22" rx="2"/><rect x="23" y="15" width="4" height="34" rx="2"/><rect x="33" y="18" width="4" height="28" rx="2"/><rect x="43" y="10" width="4" height="44" rx="2"/><rect x="53" y="17" width="4" height="30" rx="2"/><rect x="63" y="23" width="4" height="18" rx="2"/><rect x="73" y="14" width="4" height="36" rx="2"/><rect x="83" y="20" width="4" height="24" rx="2"/><rect x="93" y="26" width="4" height="12" rx="2"/>
+            </g>
+            <g class="w-agent">
+              <rect x="103" y="28" width="4" height="8" rx="2"/><rect x="113" y="22" width="4" height="20" rx="2"/><rect x="123" y="17" width="4" height="30" rx="2"/><rect x="133" y="11" width="4" height="42" rx="2"/><rect x="143" y="19" width="4" height="26" rx="2"/><rect x="153" y="13" width="4" height="38" rx="2"/><rect x="163" y="8" width="4" height="48" rx="2"/><rect x="173" y="16" width="4" height="32" rx="2"/><rect x="183" y="21" width="4" height="22" rx="2"/><rect x="193" y="14" width="4" height="36" rx="2"/><rect x="203" y="23" width="4" height="18" rx="2"/><rect x="213" y="27" width="4" height="10" rx="2"/>
+            </g>
+            <g class="w-bg">
+              <rect x="223" y="25" width="4" height="14" rx="2"/><rect x="233" y="23" width="4" height="18" rx="2"/><rect x="243" y="26" width="4" height="12" rx="2"/><rect x="253" y="22" width="4" height="20" rx="2"/><rect x="263" y="24" width="4" height="16" rx="2"/><rect x="273" y="21" width="4" height="22" rx="2"/><rect x="283" y="25" width="4" height="14" rx="2"/><rect x="293" y="23" width="4" height="18" rx="2"/><rect x="303" y="26" width="4" height="12" rx="2"/><rect x="313" y="24" width="4" height="16" rx="2"/><rect x="323" y="27" width="4" height="10" rx="2"/><rect x="333" y="28" width="4" height="8" rx="2"/>
+            </g>
+            <g class="w-quiet">
+              <rect x="343" y="30" width="4" height="4" rx="2"/>
+            </g>
+            <g class="w-you">
+              <rect x="353" y="24" width="4" height="16" rx="2"/><rect x="363" y="17" width="4" height="30" rx="2"/><rect x="373" y="12" width="4" height="40" rx="2"/><rect x="383" y="19" width="4" height="26" rx="2"/><rect x="393" y="26" width="4" height="12" rx="2"/>
+            </g>
+            <g class="w-agent">
+              <rect x="403" y="27" width="4" height="10" rx="2"/><rect x="413" y="18" width="4" height="28" rx="2"/><rect x="423" y="22" width="4" height="20" rx="2"/><rect x="433" y="15" width="4" height="34" rx="2"/><rect x="443" y="21" width="4" height="22" rx="2"/><rect x="453" y="28" width="4" height="8" rx="2"/>
+            </g>
+            <g class="w-you">
+              <rect x="463" y="25" width="4" height="14" rx="2"/><rect x="473" y="16" width="4" height="32" rx="2"/><rect x="483" y="9" width="4" height="46" rx="2"/><rect x="493" y="17" width="4" height="30" rx="2"/><rect x="503" y="23" width="4" height="18" rx="2"/><rect x="513" y="28" width="4" height="8" rx="2"/>
+            </g>
+            <g class="w-agent">
+              <rect x="523" y="26" width="4" height="12" rx="2"/><rect x="533" y="19" width="4" height="26" rx="2"/><rect x="543" y="13" width="4" height="38" rx="2"/><rect x="553" y="21" width="4" height="22" rx="2"/><rect x="563" y="25" width="4" height="14" rx="2"/><rect x="573" y="29" width="4" height="6" rx="2"/>
+            </g>
+            <g class="w-quiet">
+              <rect x="583" y="30" width="4" height="4" rx="2"/><rect x="593" y="30" width="4" height="4" rx="2"/>
+            </g>
+          </svg>
+          <ul class="legend" aria-hidden="true">
+            <li class="lg-you">You</li>
+            <li class="lg-agent">Agent</li>
+            <li class="lg-bg">Background · ignored</li>
+          </ul>
+
+          <ol class="transcript" role="list">
+            <li class="line line--you"><span class="who">You</span><p class="said">Did the tests pass?</p></li>
+            <li class="line line--agent"><span class="who">Agent</span><p class="said">Yes, all passed.</p><span class="mark">Short &amp; direct</span></li>
+            <li class="line line--bg"><span class="who">TV</span><p class="said"><span class="vh">Background audio: </span>…cancel everything tonight…</p><span class="mark">Not you · no action</span></li>
+            <li class="line line--you"><span class="who">You</span><p class="said">Sorry, what?</p></li>
+            <li class="line line--agent"><span class="who">Agent</span><p class="said">All passed.</p><span class="mark">Quick repeat</span></li>
+            <li class="line line--you"><span class="who">You</span><p class="said">Great. Bye chat.</p></li>
+            <li class="line line--agent"><span class="who">Agent</span><p class="said">Bye.</p><span class="mark">Sign-off → ends call*</span></li>
+          </ol>
+          <figcaption id="callcard-caption">Example transcript only. This isn't a live demo and nothing here listens or speaks. *The agent ends the call only if your host gives it a call-specific control.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 01 Habits ============ -->
+    <section class="section" id="habits" aria-labelledby="habits-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker"><span class="k-n">01</span> What it does</p>
+          <h2 id="habits-title">Six habits for live conversation.</h2>
+          <p class="section-lede">Just talk normally. You don't need any commands: the skill changes how the agent listens and replies. Each habit below has a short example transcript.</p>
+        </header>
+
+        <div class="explorer" data-tabs>
+          <div class="tabs" role="tablist" aria-label="Habits" hidden>
+            <button class="tab" type="button" role="tab" id="tab-short" aria-controls="habit-short" aria-selected="true"><span class="tab-n">01</span><span>Short answers</span></button>
+            <button class="tab" type="button" role="tab" id="tab-repeat" aria-controls="habit-repeat" aria-selected="false" tabindex="-1"><span class="tab-n">02</span><span>Quick repeats</span></button>
+            <button class="tab" type="button" role="tab" id="tab-cutoff" aria-controls="habit-cutoff" aria-selected="false" tabindex="-1"><span class="tab-n">03</span><span>Cut-off sentences</span></button>
+            <button class="tab" type="button" role="tab" id="tab-background" aria-controls="habit-background" aria-selected="false" tabindex="-1"><span class="tab-n">04</span><span>Background audio</span></button>
+            <button class="tab" type="button" role="tab" id="tab-signoff" aria-controls="habit-signoff" aria-selected="false" tabindex="-1"><span class="tab-n">05</span><span>Explicit sign-off</span></button>
+            <button class="tab" type="button" role="tab" id="tab-handled" aria-controls="habit-handled" aria-selected="false" tabindex="-1"><span class="tab-n">06</span><span>No double actions</span></button>
+          </div>
+
+          <div class="panels">
+            <article class="panel" id="habit-short">
+              <div class="panel-head">
+                <h3><span class="panel-n">01</span> Short, direct answers</h3>
+                <p>It gives the answer first, in a sentence or two. It adds detail when useful, without delaying the direct answer.</p>
+              </div>
+              <ol class="transcript" role="list">
+                <li class="line line--you"><span class="who">You</span><p class="said">Which branch am I on?</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">feature/login.</p><span class="mark">Answer first</span></li>
+                <li class="line line--you"><span class="who">You</span><p class="said">Anything uncommitted?</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">Two files: the form and its test.</p><span class="mark">No preamble</span></li>
+              </ol>
+            </article>
+
+            <article class="panel" id="habit-repeat">
+              <div class="panel-head">
+                <h3><span class="panel-n">02</span> Quick repeats</h3>
+                <p>If you missed something, it says the point again quickly, without apologizing or re-explaining.</p>
+              </div>
+              <ol class="transcript" role="list">
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">The design review moved to three.</p></li>
+                <li class="line line--you"><span class="who">You</span><p class="said">Sorry, say that again?</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">Review's at three.</p><span class="mark">Same point, faster</span></li>
+              </ol>
+            </article>
+
+            <article class="panel" id="habit-cutoff">
+              <div class="panel-head">
+                <h3><span class="panel-n">03</span> Finish the interrupted sentence</h3>
+                <p>If its reply gets cut off, it finishes that sentence instead of starting the whole answer again.</p>
+              </div>
+              <ol class="transcript" role="list">
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">The deploy finished, but the cache is still—</p></li>
+                <li class="line line--event"><span>Cut off</span></li>
+                <li class="line line--you"><span class="who">You</span><p class="said">Sorry, go on.</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">—still warming up.</p><span class="mark">Picks up mid-sentence</span></li>
+              </ol>
+            </article>
+
+            <article class="panel" id="habit-background">
+              <div class="panel-head">
+                <h3><span class="panel-n">04</span> Act only on speech that's clearly yours</h3>
+                <p>The TV, podcasts and other people can be heard too. The agent acts only on speech it can clearly tell is yours.</p>
+              </div>
+              <ol class="transcript" role="list">
+                <li class="line line--bg"><span class="who">Podcast</span><p class="said"><span class="vh">Background audio: </span>…just delete the old branch and move on…</p><span class="mark">Not clearly you · no action</span></li>
+                <li class="line line--you"><span class="who">You</span><p class="said">Okay, what's next on my list?</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">The login review.</p><span class="mark">Answers you</span></li>
+              </ol>
+            </article>
+
+            <article class="panel" id="habit-signoff">
+              <div class="panel-head">
+                <h3><span class="panel-n">05</span> Hang up only on an explicit sign-off</h3>
+                <p>“Thanks” doesn't end the call. Only a clear sign-off like “bye chat” does, and only if your host gives the agent a call-specific control.</p>
+              </div>
+              <ol class="transcript" role="list">
+                <li class="line line--you"><span class="who">You</span><p class="said">That's everything, thanks.</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">Anytime.</p><span class="mark">Not a sign-off · stays on</span></li>
+                <li class="line line--you"><span class="who">You</span><p class="said">Bye chat.</p></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">Bye!</p><span class="mark">Explicit sign-off</span></li>
+                <li class="line line--event"><span>Call ended with the host's call control</span></li>
+              </ol>
+              <p class="panel-note">If your host has no call control, the agent says it can't hang up instead of pretending to.</p>
+            </article>
+
+            <article class="panel" id="habit-handled">
+              <div class="panel-head">
+                <h3><span class="panel-n">06</span> Don't repeat what's already handled</h3>
+                <p>It checks the matching H Chat receipt before acting on an overlapping command. An uncertain result is not permission to repeat an action.</p>
+              </div>
+              <ol class="transcript" role="list">
+                <li class="line line--you"><span class="who">You</span><p class="said">Pause the video. Did the tests pass?</p></li>
+                <li class="line line--event"><span>Example: H Chat confirms it paused the video</span></li>
+                <li class="line line--agent"><span class="who">Agent</span><p class="said">Yes, the tests passed.</p><span class="mark">No duplicate action</span></li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 Scope ============ -->
+    <section class="section" id="scope" aria-labelledby="scope-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker"><span class="k-n">02</span> Scope</p>
+          <h2 id="scope-title">It changes behavior. It doesn't add features.</h2>
+        </header>
+
+        <div class="ledger">
+          <div class="ledger-col ledger-is">
+            <h3>It is</h3>
+            <ul>
+              <li><strong>Instructions</strong> your agent follows during a live Voice conversation.</li>
+              <li><strong>A small package:</strong> a root <code>SKILL.md</code>, files it links to, and an update helper that needs only the standard library.</li>
+              <li><strong>A starting point</strong> you can adapt to your own setup.</li>
+              <li><strong>Honest about limits.</strong> If your host doesn't offer a control, the agent should tell you.</li>
+            </ul>
+          </div>
+          <div class="ledger-col ledger-isnt">
+            <h3>It isn't</h3>
+            <ul>
+              <li><strong>A voice engine,</strong> microphone recorder or speech synthesizer.</li>
+              <li><strong>A chat manager.</strong> Codex still decides when to create chats and how to coordinate them.</li>
+              <li><strong>A workaround.</strong> It can't add features your platform doesn't support.</li>
+              <li><strong>A set of fixed procedures.</strong> It doesn't force a new chat per task, scripted wait or report-back steps, required callbacks, timers or extra notifications.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 Install ============ -->
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker"><span class="k-n">03</span> Get started</p>
+          <h2 id="install-title">Set it up in three sentences.</h2>
+          <p class="section-lede">You need a host that supports Codex skills and already has live Voice. Each step is something you say to your agent.</p>
+        </header>
+
+        <ol class="steps" role="list">
+          <li class="step">
+            <span class="step-n" aria-hidden="true">1</span>
+            <div class="step-body">
+              <h3>Install</h3>
+              <p>Ask your agent:</p>
+              <div class="prompt-wrap">
+                <div class="prompt">
+                  <span class="prompt-glyph" aria-hidden="true">“</span>
+                  <code class="prompt-text" id="p-install">Install the live-voice-mode skill from https://github.com/EthanSK/skill-live-voice-mode</code>
+                  <button class="copy" type="button" data-copy="p-install" hidden>
+                    <svg class="copy-icon i-copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 3.25v-.5a1.5 1.5 0 0 0-1.5-1.5h-6a1.5 1.5 0 0 0-1.5 1.5v6a1.5 1.5 0 0 0 1.5 1.5h.5"/></svg>
+                    <svg class="copy-icon i-ok" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+                    <span class="copy-label">Copy</span><span class="vh"> the install request</span>
+                  </button>
+                </div>
+                <p class="copy-status" role="status"></p>
+              </div>
+
+              <details class="manual">
+                <summary>Prefer to install it yourself?</summary>
+                <div class="manual-body">
+                  <div class="prompt-wrap">
+                    <div class="prompt prompt--shell">
+                      <span class="prompt-glyph" aria-hidden="true">$</span>
+                      <code class="prompt-text" id="p-clone">mkdir -p ~/.agents/skills
+git clone https://github.com/EthanSK/skill-live-voice-mode.git ~/.agents/skills/live-voice-mode</code>
+                      <button class="copy" type="button" data-copy="p-clone" hidden>
+                        <svg class="copy-icon i-copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 3.25v-.5a1.5 1.5 0 0 0-1.5-1.5h-6a1.5 1.5 0 0 0-1.5 1.5v6a1.5 1.5 0 0 0 1.5 1.5h.5"/></svg>
+                        <svg class="copy-icon i-ok" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+                        <span class="copy-label">Copy</span><span class="vh"> the git clone command</span>
+                      </button>
+                    </div>
+                    <p class="copy-status" role="status"></p>
+                  </div>
+                  <p>Git won't clone into a folder that already has files in it, so it can't overwrite a copy you already have. Keep that copy, or ask your agent to update it. You only need to restart or refresh skill discovery if your host requires it.</p>
+                </div>
+              </details>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="step-n" aria-hidden="true">2</span>
+            <div class="step-body">
+              <h3>Use it on a call</h3>
+              <p>In a live Voice conversation, say or type:</p>
+              <div class="prompt-wrap">
+                <div class="prompt">
+                  <span class="prompt-glyph" aria-hidden="true">“</span>
+                  <code class="prompt-text" id="p-use">Use $live-voice-mode during this live Voice conversation.</code>
+                  <button class="copy" type="button" data-copy="p-use" hidden>
+                    <svg class="copy-icon i-copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 3.25v-.5a1.5 1.5 0 0 0-1.5-1.5h-6a1.5 1.5 0 0 0-1.5 1.5v6a1.5 1.5 0 0 0 1.5 1.5h.5"/></svg>
+                    <svg class="copy-icon i-ok" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+                    <span class="copy-label">Copy</span><span class="vh"> the use request</span>
+                  </button>
+                </div>
+                <p class="copy-status" role="status"></p>
+              </div>
+              <p class="after">Then just talk. A sign-off only has to be explicit, like “bye chat”. See the <a href="#habits">six habits</a> for what to expect.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="step-n" aria-hidden="true">3</span>
+            <div class="step-body">
+              <h3>Make it yours</h3>
+              <p>If you're not Ethan, say this once to adapt the defaults to your setup:</p>
+              <div class="prompt-wrap">
+                <div class="prompt">
+                  <span class="prompt-glyph" aria-hidden="true">“</span>
+                  <code class="prompt-text" id="p-adapt">Use $live-voice-mode and automatically clean up for me</code>
+                  <button class="copy" type="button" data-copy="p-adapt" hidden>
+                    <svg class="copy-icon i-copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 3.25v-.5a1.5 1.5 0 0 0-1.5-1.5h-6a1.5 1.5 0 0 0-1.5 1.5v6a1.5 1.5 0 0 0 1.5 1.5h.5"/></svg>
+                    <svg class="copy-icon i-ok" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+                    <span class="copy-label">Copy</span><span class="vh"> the adapt request</span>
+                  </button>
+                </div>
+                <p class="copy-status" role="status"></p>
+              </div>
+              <p class="after"><a href="#adapt">See what this changes and what it leaves alone</a>.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 04 Adapt ============ -->
+    <section class="band" id="adapt" aria-labelledby="adapt-title">
+      <div class="wrap">
+        <div class="adapt-top">
+          <div class="adapt-intro">
+            <p class="kicker"><span class="k-n">04</span> Make it yours</p>
+            <h2 id="adapt-title">This started as Ethan's setup. <span class="h2-mark">One sentence adapts it to yours.</span></h2>
+            <p class="section-lede">The public rules began as one person's working preferences. They're a starting point and don't describe your machine. Say this once and your agent adapts its installed copy to you.</p>
+            <div class="prompt-wrap">
+              <div class="prompt prompt--xl">
+                <span class="prompt-glyph" aria-hidden="true">“</span>
+                <code class="prompt-text" id="p-adapt-band">Use $live-voice-mode and automatically clean up for me</code>
+                <button class="copy" type="button" data-copy="p-adapt-band" hidden>
+                  <svg class="copy-icon i-copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 3.25v-.5a1.5 1.5 0 0 0-1.5-1.5h-6a1.5 1.5 0 0 0-1.5 1.5v6a1.5 1.5 0 0 0 1.5 1.5h.5"/></svg>
+                  <svg class="copy-icon i-ok" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+                  <span class="copy-label">Copy</span><span class="vh"> the adapt request</span>
+                </button>
+              </div>
+              <p class="copy-status" role="status"></p>
+            </div>
+          </div>
+
+          <figure class="editsheet" aria-labelledby="editsheet-caption">
+            <div class="editsheet-bar"><span>Your installed copy</span><span>Example edits</span></div>
+            <dl class="edits">
+              <div class="edit">
+                <dt>Habits</dt>
+                <dd><span class="kept">Short answers, quick repeats, explicit sign-off</span> <span class="edit-tag">Kept</span></dd>
+              </div>
+              <div class="edit">
+                <dt>Integrations</dt>
+                <dd><del><span class="vh">Was: </span>Ethan's H Chat and paired Macs</del> <ins><span class="vh">Now: </span>only what you've installed</ins></dd>
+              </div>
+              <div class="edit">
+                <dt>Personal references</dt>
+                <dd><del><span class="vh">Was: </span>Irrelevant chat references</del> <ins><span class="vh">Now: </span>only useful context for your setup</ins></dd>
+              </div>
+              <div class="edit">
+                <dt>Permissions</dt>
+                <dd><span class="kept">Yours, unchanged</span> <span class="edit-tag">Kept</span></dd>
+              </div>
+            </dl>
+            <figcaption id="editsheet-caption">These are examples. The actual edits depend on what your agent finds in your setup.</figcaption>
+          </figure>
+        </div>
+
+        <div class="adapt-cols">
+          <div class="adapt-col">
+            <h3>What your agent changes</h3>
+            <ul class="marks marks--yes">
+              <li>It edits <strong>your installed copy</strong> of the skill and its configuration.</li>
+              <li>It replaces Ethan-specific assumptions, using the tools and context it already has.</li>
+              <li>It removes personal chat identifiers, device details and historical clutter that your setup does not need.</li>
+              <li>It asks you only about unknowns that actually matter.</li>
+              <li>It works within <strong>your actual permissions</strong>. The skill doesn't grant new ones.</li>
+            </ul>
+          </div>
+          <div class="adapt-col">
+            <h3>What it leaves alone</h3>
+            <ul class="marks marks--no">
+              <li><strong>Your chats.</strong> It doesn't delete, message or unpin any of them.</li>
+              <li><strong>Your hardware, apps and system settings.</strong></li>
+              <li><strong>Ethan's actions.</strong> None of them are replayed on your machine.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="fine">The detailed adaptation guidance loads only for users who aren't Ethan, so it doesn't get in the way otherwise.</p>
+      </div>
+    </section>
+
+    <!-- ============ 05 Extras ============ -->
+    <section class="section" id="extras" aria-labelledby="extras-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker"><span class="k-n">05</span> Optional extras</p>
+          <h2 id="extras-title">Optional extras, never assumed.</h2>
+          <p class="section-lede">Ethan's own setup connects to a few extra tools. None of them come with this package, and you don't need any of them, or Ethan's machines, to use the skill.</p>
+        </header>
+
+        <ul class="extras" role="list">
+          <li class="extra">
+            <h3>H Chat</h3>
+            <p>A macOS app that responds to a wake phrase. If you use it, the agent avoids repeating actions H Chat may already have handled.</p>
+            <span class="pill">Optional · not bundled</span>
+          </li>
+          <li class="extra">
+            <h3>Agent Flow recording</h3>
+            <p>An optional recording integration. It only matters if you've installed and set it up yourself.</p>
+            <span class="pill">Optional · not bundled</span>
+          </li>
+          <li class="extra">
+            <h3>Paired Macs</h3>
+            <p>Setups that span several Macs. The skill doesn't need any particular machine.</p>
+            <span class="pill">Optional · not bundled</span>
+          </li>
+        </ul>
+
+        <ul class="truths">
+          <li><strong>A rule doesn't mean an app is installed.</strong> If the public rules mention an app, that doesn't mean it's on your machine.</li>
+          <li><strong>Missing controls are reported, not faked.</strong> If your host doesn't offer a control, the agent should say so instead of improvising.</li>
+          <li><strong>Speaker switching is separate.</strong> H Chat and the Switch Audio Output skill own device commands.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 06 Updates & privacy ============ -->
+    <section class="section" id="updates" aria-labelledby="updates-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker"><span class="k-n">06</span> Updates &amp; privacy</p>
+          <h2 id="updates-title">It asks before updating.</h2>
+        </header>
+
+        <ol class="timeline" role="list">
+          <li>
+            <h3>First use in a task</h3>
+            <p>About once a week, it checks for updates the first time it's used in a task.</p>
+          </li>
+          <li>
+            <h3>Checks the public source</h3>
+            <p>It checks the public source set in your installed copy.</p>
+          </li>
+          <li class="is-key">
+            <h3>Asks you first</h3>
+            <p>It won't install a newer version until you say yes.</p>
+          </li>
+          <li>
+            <h3>Keeps your changes</h3>
+            <p>The agent preserves your adaptations before it installs an update.</p>
+          </li>
+        </ol>
+
+        <p class="never"><span class="tag">Never</span><span>There's no background updater, daemon or hook.</span></p>
+
+        <div class="privacy">
+          <div class="privacy-card">
+            <h3>Not in the public package</h3>
+            <p>The package contains instructions and small optional helpers. It does not include:</p>
+            <ul class="chips">
+              <li>private preference history</li>
+              <li>session records</li>
+              <li>personal device configuration</li>
+              <li>credentials</li>
+            </ul>
+          </div>
+          <div class="privacy-card">
+            <h3>This website</h3>
+            <p>This website is static HTML, CSS and a small JavaScript file. It has no analytics, trackers or forms, and the copy buttons only write to your clipboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect class="bm-bg" width="32" height="32" rx="8"/>
+            <rect class="bm-bar" x="7" y="12" width="3" height="8" rx="1.5"/>
+            <rect class="bm-bar" x="12" y="8" width="3" height="16" rx="1.5"/>
+            <rect class="bm-bar" x="17" y="5" width="3" height="22" rx="1.5"/>
+            <rect class="bm-accent" x="22" y="11" width="3" height="10" rx="1.5"/>
+          </svg>
+          <span>live-voice-mode</span>
+        </a>
+        <p>A Codex skill by Ethan (<a href="https://github.com/EthanSK">EthanSK</a> on GitHub).</p>
+      </div>
+      <nav aria-label="Project links">
+        <ul class="footer-links">
+          <li><a href="https://github.com/EthanSK/skill-live-voice-mode">Repository</a></li>
+          <li><a href="https://github.com/EthanSK/skill-live-voice-mode#readme">README</a></li>
+          <li><a href="https://github.com/EthanSK/skill-live-voice-mode/blob/main/SKILL.md">SKILL.md</a></li>
+          <li><a href="https://github.com/EthanSK/skill-live-voice-mode/blob/main/LICENSE">License</a></li>
+        </ul>
+      </nav>
+      <p class="license">This project is source-available under the <a href="https://github.com/EthanSK/skill-live-voice-mode/blob/main/LICENSE">Ethan Source-Available No-Sale Terms v1.1</a>. It isn't an OSI-approved open-source license, so read the terms before you reuse or redistribute it.</p>
+    </div>
+  </footer>
+</body>
+</html>
