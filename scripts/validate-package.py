@@ -17,7 +17,9 @@ for path in paths:
     if not path.is_file():
         problems.append(f'Missing tracked file: {path.relative_to(ROOT)}')
         continue
-    text = path.read_text()
+    # Social preview images are tracked too; scan their readable metadata without
+    # assuming every public asset is UTF-8 text.
+    text = path.read_bytes().decode('utf-8', errors='replace')
     for category, pattern in patterns.items():
         matches = pattern.findall(text)
         if category == 'Bluetooth address':
