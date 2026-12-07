@@ -1,5 +1,5 @@
 /*
- * live-voice-mode site: copy buttons + habit tabs.
+ * voice-mode-skill site: copy buttons + habit tabs.
  * No dependencies, no network requests, no storage, no analytics.
  * Without JavaScript the page still works: prompts stay selectable and all
  * habit examples render stacked.

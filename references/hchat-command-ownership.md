@@ -9,7 +9,7 @@ Use the current live user utterance only, and check its receipt before acknowled
 
 ## Run the check
 
-Run `python3 ~/.codex/skills/live-voice-mode/scripts/hchat-command.py --utterance '<entire current user speech frame>' --action ACTION` against the originating Voice coordinator. If checking from another chat, pass `--thread <verified originating Voice thread ID>` on both check and claim. Match the returned session and frame to the handoff before claiming or acting. A changed or stale frame leaves the original command unverified. Pass each argument as data.
+Run `python3 ~/.codex/skills/voice-mode-skill/scripts/hchat-command.py --utterance '<entire current user speech frame>' --action ACTION` against the originating Voice coordinator. If checking from another chat, pass `--thread <verified originating Voice thread ID>` on both check and claim. Match the returned session and frame to the handoff before claiming or acting. A changed or stale frame leaves the original command unverified. Pass each argument as data.
 
 For switching apps, use action `app` and `--target` with the app name. For physical speakers use `speakerOutput` and the configured exact output name. Other actions take no target. Music uses `pauseMusicPhrase` or `playMusicPhrase`. Browser video uses `pauseVideoPhrase`, `playVideoPhrase` or `rewindVideoPhrase` for the configured rewind amount. Use `rewindFivePhrase` or `rewindTenPhrase` when the user explicitly spoke that fixed distance. Navigation uses `showVoicePhrase`. Zoom and start/end use their phrase slot names. Voice microphone and speaker mute use `muteMicrophone`, `unmuteMicrophone`, `silenceSpeakers` or `unsilenceSpeakers`.
 

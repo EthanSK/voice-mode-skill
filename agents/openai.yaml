@@ -1,4 +1,4 @@
 interface:
-  display_name: "Live Voice Mode"
+  display_name: "Voice Mode Skill"
   short_description: "Handle live Voice conversation and controls"
-  default_prompt: "Use $live-voice-mode for prompt answers, current-call controls, H Chat command ownership and Voice naming. Use native Codex behavior for ordinary chat coordination and preserve actual permissions and project ownership."
+  default_prompt: "Use $voice-mode-skill for prompt answers, current-call controls, H Chat command ownership and Voice naming. Use native Codex behavior for ordinary chat coordination and preserve actual permissions and project ownership."

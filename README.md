@@ -1,22 +1,22 @@
-# Live Voice Mode
+# Voice Mode Skill
 
 A reusable instruction skill for clearer live conversations with Codex: direct answers, quick repeats, careful handling of interruptions and explicit call-ending intent.
 
-**[Read the usage guide](https://ethansk.github.io/skill-live-voice-mode/)** · [Skill instructions](SKILL.md) · [Adapt to your setup](references/setup.md)
+**[Read the usage guide](https://ethansk.github.io/voice-mode-skill/)** · [Skill instructions](SKILL.md) · [Adapt to your setup](references/setup.md)
 
 ## Install
 
 Ask Codex:
 
 ```text
-Use $skill-installer to install https://github.com/EthanSK/skill-live-voice-mode
+Use $skill-installer to install https://github.com/EthanSK/voice-mode-skill
 ```
 
 Or, if Git is available and the destination does not already exist:
 
 ```sh
 mkdir -p ~/.agents/skills
-git clone https://github.com/EthanSK/skill-live-voice-mode.git ~/.agents/skills/live-voice-mode
+git clone https://github.com/EthanSK/voice-mode-skill.git ~/.agents/skills/voice-mode-skill
 ```
 
 Keep an existing installation and its edits; do not clone over it. Codex detects skill changes automatically. If it does not appear, restart Codex. These are the user-skill locations described in [OpenAI's skill guide](https://learn.chatgpt.com/docs/build-skills).
@@ -26,7 +26,7 @@ Keep an existing installation and its edits; do not clone over it. Codex detects
 Start a real live Voice conversation in a host that supports it, then ask:
 
 ```text
-Use $live-voice-mode during this live Voice conversation.
+Use $voice-mode-skill during this live Voice conversation.
 ```
 
 Examples: ask a question for a brief direct answer; say “what?” for a quick repeat; say “yeah, continue” to finish an interrupted sentence. “Bye chat” means end the current call only when the host exposes that control. Quoting the phrase, asking about it or talking about another device is not an instruction to end a call.
@@ -38,7 +38,7 @@ This skill supplies instructions, not a Voice engine. Available tools, app behav
 This began as Ethan's personal skill. If you are not Ethan, ask:
 
 ```text
-Use $live-voice-mode and automatically clean up for me.
+Use $voice-mode-skill and automatically clean up for me.
 ```
 
 That means adapting your installed skill copy and its references to your setup. It does not authorize deleting, unpinning or messaging chats, changing hardware/apps/settings, or replaying Ethan's actions. The detailed [adaptation instructions](references/setup.md) are loaded only when relevant.

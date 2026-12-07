@@ -1,9 +1,9 @@
 ---
-name: live-voice-mode
+name: voice-mode-skill
 description: Use during an active live Voice conversation for prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Voice-only behavior excludes ordinary text, dictation, quoted speech and ended calls.
 ---
 
-# Live Voice Mode
+# Voice Mode Skill
 
 ## Continuous improvement
 

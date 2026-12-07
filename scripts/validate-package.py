@@ -33,7 +33,7 @@ for path in paths:
             if target and not (path.parent / target).exists():
                 problems.append(f'{path.relative_to(ROOT)}: missing local reference {target}')
 assert not problems, '\n'.join(problems)
-assert (ROOT / 'SKILL.md').read_text().startswith('---\nname: live-voice-mode\n')
+assert (ROOT / 'SKILL.md').read_text().startswith('---\nname: voice-mode-skill\n')
 assert 'If you’re not Ethan, read [adaptation instructions](references/setup.md)' in (ROOT / 'SKILL.md').read_text()
 assert not (ROOT / 'user-preferences.md').exists(), 'Private preference router must stay outside the public package'
 print(f'Validated {len(paths)} tracked files; no live actions performed.')

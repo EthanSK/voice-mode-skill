@@ -13,7 +13,7 @@ class ForwarderTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.skills = Path(self.temporary.name)
-        self.shim = self.skills / 'live-voice-mode/scripts/switch-output.py'
+        self.shim = self.skills / 'voice-mode-skill/scripts/switch-output.py'
         self.shim.parent.mkdir(parents=True)
         shutil.copyfile(SOURCE, self.shim)
 
