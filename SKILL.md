@@ -173,9 +173,12 @@ Apply [separate work-item chat routing](#task-ownership-and-coordination) before
 
 ### Work-chat reporting
 
-User-requested — 2026-12-06. Carry this default in every new work chat's creation prompt. Keep startup acknowledgements, routine progress, interim links and subordinate reports in the work chat. Send back one concise final outcome. Interrupt Voice only for a genuine blocker or decision that needs Ethan's attention. Send a required input question promptly to the verified Voice parent through the supported task-message tool, even when there is a local input card. If Ethan asks for progress, send the requested meaningful updates.
+User-requested — 2026-12-07: use Codex's built-in waiting/checking instead of duplicate “Sent by ChatGPT from another chat” cards. Carry this default in every new work chat's creation prompt: keep startup acknowledgements, routine progress, interim links and final results in the work chat. Do not send a separate completion callback to Voice with `send_message_to_thread`. The coordinator monitors the source chat and presents its useful result once, naming the work chat.
 
-The coordinator monitors quietly through native task events and compact waits. Relay the verified outcome or required action once, with the work chat's exact title. When native events or a status read already delivered a result, skip a separate forwarded message with the same content. Keep reporting to the verified parent and use [Quiet Voice Updates](../quiet-voice-updates/SKILL.md) only when Ethan explicitly asks to quiet work chats that are already sending updates.
+- Use `wait_threads` for the exact work chats, grouping up to eight targets and retaining each returned cursor as `afterCursor` on the next wait. Skip unchanged updates. Native completion or attention events are the normal route; commentary does not wake the wait. Use `read_thread` and its cursors when the wait result lacks the actual question, final result or necessary evidence. A per-target error or `activityComplete: false` is a coverage gap, not proof that the work completed.
+- For a genuine question, decision or blocker needing Ethan, the coordinator reads the source and relays the exact issue promptly, leaving approval to Ethan. The work chat may send the minimal question to the verified parent through its authorized route only when native attention and source reading do not expose it. Keep the local input state accurate; do not duplicate an already delivered question or use this exception for completion announcements. If Ethan asks for progress, the coordinator checks and answers from the source chat.
+
+Explicitly authorized messages remain allowed within their scope. Do not add timers, polling daemons, inbox injection or a new notification system. Use [Quiet Voice Updates](../quiet-voice-updates/SKILL.md) only when Ethan explicitly asks to quiet chats that are still pushing reports.
 
 ## Definition of done
 
