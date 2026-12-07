@@ -49,7 +49,7 @@ H Chat, Agent Flow, audio routing and paired-device tools are optional and are n
 
 ## Updates
 
-Use ordinary Git updates for this repository. Ask your agent to preserve and reconcile any local adaptations before updating. There is no background updater in this package.
+On skill use, the agent can check the pinned public repository about once a week. It explains an available update and asks before installing it, preserving local adaptations. This is agent-led; no background updater is installed. See [the update procedure](references/public-updates.md).
 
 ## Source and license
 

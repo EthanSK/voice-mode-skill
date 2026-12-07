@@ -19,6 +19,10 @@ For ordinary questions during live speech, follow [Direct answers in live voice]
 
 If you’re not Ethan, read [adaptation instructions](references/setup.md) before using this skill. Do not load that file during ordinary use for Ethan.
 
+## Weekly public updates
+
+On first use in a task, or the next use after a week, follow [public updates](references/public-updates.md). Respect opt-outs and permissions, preserve local edits, and ask before installing an available update. Never force, reset, discard changes or write plugin caches. After an approved update, tell the user what changed. Updating this skill does not authorize its app, audio or chat actions.
+
 ## Activation boundary
 
 Before inventing a workaround for Voice controls, dispatch or another limitation, follow [Workaround Approval](../development-workflow/references/workaround-approval/SKILL.md). This includes mechanisms that hold requested work to satisfy another preference. User-requested — 2026-12-07.
