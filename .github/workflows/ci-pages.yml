@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python scripts/validate-package.py
-      - run: python scripts/test_switch_output.py
+      - run: python scripts/test_audio_forwarder.py
       - run: python scripts/test_hchat_command.py
       - run: find docs -name "*.js" -exec node --check {} \;
 
