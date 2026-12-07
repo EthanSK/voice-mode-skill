@@ -1,4 +1,4 @@
 interface:
   display_name: "Live Voice Mode"
-  short_description: "Route distinct live Voice jobs to separate chats"
-  default_prompt: "Use $live-voice-mode to create a separate new chat for each distinct live Voice job and report its name, keep quick answers and read-only checks in Voice, coordinate source owners, check H Chat command ownership before a fallback, and preserve Voice chat naming."
+  short_description: "Handle live Voice conversation and controls"
+  default_prompt: "Use $live-voice-mode for prompt answers, current-call controls, H Chat command ownership and Voice naming. Use native Codex behavior for ordinary chat coordination and preserve actual permissions and project ownership."
