@@ -17,6 +17,13 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location("audio", Path(os.environ.get("HELPER_UNDER_TEST", str(Path(__file__).with_name("switch-output.py")))))
 audio = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audio)
+# Synthetic identities only; tests never use the installer's device configuration.
+audio.ADDRESS = "02-00-00-00-00-01"
+audio.BLUETOOTH_ADDRESSES = {
+    audio.SOUNDCORE: audio.ADDRESS,
+    audio.SONOS: "02-00-00-00-00-02",
+    audio.BOSE: "02-00-00-00-00-03",
+}
 
 
 def device(name, uid, identifier):
@@ -77,12 +84,12 @@ class RoutingTests(unittest.TestCase):
 
     def test_disconnected_sonos_uses_its_own_bluetooth_address(self):
         router = FakeRouter()
-        router.target = device(audio.SONOS, "02-00-00-00-10-01:output", 6)
+        router.target = device(audio.SONOS, "02-00-00-00-00-02:output", 6)
         result = router.switch(audio.resolve_target("Sonos"), False)
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["output"], audio.SONOS)
         self.assertEqual(result["input"], router.mic["name"])
-        self.assertIn([router.bluetooth, "--connect", "02-00-00-00-10-02"], router.calls)
+        self.assertIn([router.bluetooth, "--connect", "02-00-00-00-00-02"], router.calls)
 
     def test_restores_actual_external_input_and_alert_output(self):
         router = FakeRouter()
@@ -284,6 +291,7 @@ class RoutingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, \
                 patch.object(audio.tempfile, "gettempdir", return_value=temporary), \
                 patch.object(audio, "Router", return_value=router), \
+                patch.object(audio, "load_local_configuration"), \
                 patch.object(audio.sys, "argv", ["switch-output.py", "soundcore"]), \
                 contextlib.redirect_stdout(output):
             self.assertEqual(audio.main(), 1)
@@ -326,6 +334,46 @@ class RoutingTests(unittest.TestCase):
             with self.assertRaises(audio.RoutingError):
                 router.run(["x"])
             self.assertLessEqual(run.call_args.kwargs["timeout"], 1)
+
+
+class LocalConfigurationTests(unittest.TestCase):
+    def setUp(self):
+        self.original = (audio.SOUNDCORE, audio.SONOS, audio.DEFAULT, audio.BOSE,
+                         audio.BLUETOOTH_ADDRESSES, audio.ADDRESS)
+
+    def tearDown(self):
+        (audio.SOUNDCORE, audio.SONOS, audio.DEFAULT, audio.BOSE,
+         audio.BLUETOOTH_ADDRESSES, audio.ADDRESS) = self.original
+
+    def test_missing_configuration_has_no_personal_addresses(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            audio.load_local_configuration(Path(temporary) / "absent.json")
+        self.assertEqual(audio.BLUETOOTH_ADDRESSES, {})
+        self.assertEqual(audio.resolve_target("Kitchen"), "Kitchen speaker")
+
+    def test_configuration_preserves_aliases_and_exact_device_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            config = Path(temporary) / "audio.json"
+            config.write_text(json.dumps({
+                "devices": {"sonos": "My kitchen speaker"},
+                "bluetooth_addresses": {"My kitchen speaker": "02:00:00:00:00:02"}
+            }))
+            audio.load_local_configuration(config)
+        self.assertEqual(audio.resolve_target("Kitchen"), "My kitchen speaker")
+        self.assertEqual(audio.BLUETOOTH_ADDRESSES["My kitchen speaker"], "02-00-00-00-00-02")
+
+    def test_invalid_configuration_fails_before_router_creation(self):
+        for data in ([], {"devices": {"typo": "Speaker"}},
+                     {"bluetooth_addresses": {"Speaker": "invalid"}}):
+            with self.subTest(data=data), tempfile.TemporaryDirectory() as temporary:
+                config = Path(temporary) / "audio.json"
+                config.write_text(json.dumps(data))
+                output = io.StringIO()
+                with patch.object(audio.sys, "argv", ["switch-output.py", "soundcore", "--config", str(config)]), \
+                        patch.object(audio, "Router") as router, contextlib.redirect_stdout(output):
+                    self.assertEqual(audio.main(), 1)
+                    router.assert_not_called()
+                self.assertEqual(json.loads(output.getvalue())["status"], "failed")
 
 
 if __name__ == "__main__":

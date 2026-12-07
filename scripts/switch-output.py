@@ -11,6 +11,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -18,16 +19,15 @@ import tempfile
 import time
 from typing import Any
 
-SOUNDCORE = "Soundcore Motion Boom Plus"
-ADDRESS = "02-00-00-00-10-04"
-SONOS = "Kitchen (SONOS 1F88)"
-DEFAULT = "Scarlett 18i8 USB"
-BOSE = "Bose Flex 2 SoundLink"
-BLUETOOTH_ADDRESSES = {
-    SOUNDCORE: ADDRESS,
-    SONOS: "02-00-00-00-10-02",
-    BOSE: "02-00-00-00-10-03",
+DEFAULT_DEVICES = {
+    "soundcore": "Soundcore speaker",
+    "sonos": "Kitchen speaker",
+    "default": "Default output",
+    "bose": "Bose speaker",
 }
+SOUNDCORE, SONOS, DEFAULT, BOSE = (DEFAULT_DEVICES[k] for k in ("soundcore", "sonos", "default", "bose"))
+BLUETOOTH_ADDRESSES: dict[str, str] = {}
+ADDRESS = ""
 
 
 def resolve_target(value: str) -> str:
@@ -46,6 +46,33 @@ def resolve_target(value: str) -> str:
 
 class RoutingError(Exception):
     pass
+
+
+def load_local_configuration(path: Path | None = None) -> None:
+    """Read personal device identities outside the shareable repository."""
+    global SOUNDCORE, SONOS, DEFAULT, BOSE, BLUETOOTH_ADDRESSES, ADDRESS
+    path = path or Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "state/live-voice-mode/audio-output.json"
+    devices = dict(DEFAULT_DEVICES)
+    addresses: dict[str, str] = {}
+    if path.exists():
+        try:
+            data = json.loads(path.read_text())
+            names = data.get("devices", {})
+            raw_addresses = data.get("bluetooth_addresses", {})
+            if not isinstance(names, dict) or not isinstance(raw_addresses, dict):
+                raise ValueError("invalid configuration")
+            if set(names) - set(devices) or any(not isinstance(v, str) or not v.strip() for v in names.values()):
+                raise ValueError("invalid device names")
+            devices.update(names)
+            for name, address in raw_addresses.items():
+                if not isinstance(name, str) or not isinstance(address, str) or not re.fullmatch(r"(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}", address):
+                    raise ValueError("invalid Bluetooth identity")
+                addresses[name] = address.lower().replace(":", "-")
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            raise RoutingError("Invalid local audio configuration; no routing attempted") from error
+    SOUNDCORE, SONOS, DEFAULT, BOSE = (devices[k] for k in ("soundcore", "sonos", "default", "bose"))
+    BLUETOOTH_ADDRESSES = addresses
+    ADDRESS = addresses.get(SOUNDCORE, "")
 
 
 class Router:
@@ -200,13 +227,15 @@ def main() -> int:
     parser.add_argument("target", help="kitchen, sonos, soundcore, default, scarlett, bose, or exact output name")
     parser.add_argument("--include-system", action="store_true", help="Select the same output for system-alert sounds")
     parser.add_argument("--dry-run", action="store_true", help="Read devices only; do not connect or switch")
+    parser.add_argument("--config", type=Path, help="Private local audio configuration JSON")
     parser.add_argument("--timeout", type=float, default=10, help="Switch deadline in seconds (1–30), plus up to 4 seconds recovery")
     args = parser.parse_args()
     if not 1 <= args.timeout <= 30:
         parser.error("timeout must be between 1 and 30 seconds")
-    name = resolve_target(args.target)
     started = time.monotonic()
     try:
+        load_local_configuration(args.config)
+        name = resolve_target(args.target)
         # One transaction at a time; don't queue stale speaker requests behind a call.
         flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
         fd = os.open(Path(tempfile.gettempdir()) / f"codex-audio-output-{os.getuid()}.lock", flags, 0o600)

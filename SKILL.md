@@ -17,8 +17,6 @@ Whenever this skill is used, tell Ethan in commentary before taking any skill-di
 
 For ordinary questions during live speech, follow [Direct answers in live voice](#direct-answers-in-live-voice) first. Give the spoken answer immediately and announce applicable skill-directed work afterward when needed. User-requested — 2026-11-14.
 
-Read [user-preferences.md](user-preferences.md) when an open choice or earlier decision needs the relevant private preference evidence; settled work and routine use need no history lookup.
-
 If you’re not Ethan, read [adaptation instructions](references/setup.md) before using this skill. Do not load that file during ordinary use for Ethan.
 
 ## Activation boundary
