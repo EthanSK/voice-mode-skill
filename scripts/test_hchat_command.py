@@ -315,6 +315,186 @@ class FrameOwnership(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "ambiguousUserFrame"):
                     command.user_binding(self.path, self.thread, text, 107)
 
+    def segment(self, text="Pause the video", role="user", session=None):
+        # Current Codex shape: outer persistence time is deliberately not a speech clock.
+        self.append("realtime_item", {"type": "transcript_segment", "id": str(uuid.uuid4()),
+                    "realtime_session_id": session or self.session, "role": role, "text": text,
+                    "observed_at_ms": 100000})  # Even this field cannot promote a segment to a frame.
+
+    def start(self, session=None):
+        self.append("realtime_item", {"type": "realtime_session_started",
+                    "realtime_session_id": session or self.session})
+
+    def assert_clock_unavailable(self, claim=False):
+        code, result, native = self.invoke("Pause the video", 102, claim=claim, action="pauseVideoPhrase")
+        self.assertEqual((code, result["status"], result["reason"]),
+                         (1, "unavailable", "noAuthoritativeFrameClock"))
+        native.assert_not_called()  # Native check can bind a frame; diagnostics must not call it.
+
+    def test_current_segment_has_no_authoritative_frame_clock(self):
+        self.start()
+        self.segment()
+        self.assert_clock_unavailable()
+        self.assert_clock_unavailable(claim=True)
+
+    def test_new_segment_cannot_reuse_an_identical_legacy_frame(self):
+        self.speech()
+        self.segment()
+        self.delegation("Pause the video")
+        self.assert_clock_unavailable()
+        self.assert_clock_unavailable(claim=True)
+
+    def test_new_session_invalidates_old_frame_without_close(self):
+        self.speech()
+        self.session = str(uuid.uuid4())
+        self.start()
+        code, result, native = self.invoke("Pause the video", 102)
+        self.assertEqual((code, result["reason"]), (1, "noLiveUserFrame"))
+        native.assert_not_called()
+        self.segment()
+        self.assert_clock_unavailable()
+
+    def test_delayed_old_frame_cannot_replace_current_segment(self):
+        old_session = self.session
+        self.speech()
+        self.session = str(uuid.uuid4())
+        self.start()
+        self.segment()
+        self.append("realtime_item", {"type": "frame", "id": str(uuid.uuid4()),
+                    "realtime_session_id": old_session, "observed_at_ms": 101000,
+                    "channels": {"voice_transcript": {"role": "user", "text": "Pause the video"}}})
+        self.assert_clock_unavailable()
+
+    def test_closed_segment_is_not_current_intent(self):
+        self.start()
+        self.segment()
+        self.append("realtime_item", {"type": "realtime_session_closed", "realtime_session_id": self.session})
+        code, result, native = self.invoke("Pause the video", 102)
+        self.assertEqual((code, result["reason"]), (1, "noLiveUserFrame"))
+        native.assert_not_called()
+
+    def test_assistant_segment_does_not_create_or_replace_user_intent(self):
+        self.speech()
+        self.segment("Play video", role="assistant")
+        self.assertEqual(self.read(), (self.session, self.frame, 95, 102))
+
+    def test_later_real_frame_restores_legacy_binding_after_segment(self):
+        self.start()
+        self.segment("Earlier speech")
+        self.speech()
+        self.assertEqual(self.read(), (self.session, self.frame, 95, 102))
+
+    def test_segment_from_old_closed_session_cannot_mask_current_frame(self):
+        old_session = str(uuid.uuid4())
+        self.append("realtime_item", {"type": "realtime_session_closed", "realtime_session_id": old_session})
+        self.start()
+        self.speech()
+        self.segment(session=old_session)
+        self.assertEqual(self.read(), (self.session, self.frame, 95, 102))
+
+    def test_different_unclosed_segment_invalidates_older_started_frame(self):
+        self.start()
+        self.speech()
+        self.segment(session=str(uuid.uuid4()))  # No close/start pair was retained.
+        self.assert_clock_unavailable()
+
+    def test_delayed_other_frame_cannot_repair_an_unstarted_segment(self):
+        old_session = self.session
+        self.speech()
+        self.session = str(uuid.uuid4())
+        self.segment()
+        self.append("realtime_item", {"type": "frame", "id": str(uuid.uuid4()),
+                    "realtime_session_id": old_session, "observed_at_ms": 101000,
+                    "channels": {"voice_transcript": {"role": "user", "text": "Pause the video"}}})
+        self.assert_clock_unavailable()
+
+    def test_mixed_session_never_reuses_discarded_frame_or_neighbor(self):
+        for stamp, reused_id, duplicate_start in [(100, True, False), (99, False, False),
+                                                   (101, True, False), (101, False, False),
+                                                   (101, False, True)]:
+            with self.subTest(stamp=stamp, reused_id=reused_id, duplicate_start=duplicate_start):
+                self.path.write_text("")
+                self.append("session_meta", {"id": self.thread})
+                self.start()
+                self.speech()
+                self.segment()
+                if duplicate_start:
+                    self.start()
+                self.speech(stamp=stamp, frame=self.frame if reused_id else str(uuid.uuid4()))
+                self.assert_clock_unavailable()
+                self.assert_clock_unavailable(claim=True)
+
+    def test_first_repeated_start_preserves_real_neighbor_boundary(self):
+        self.start()
+        self.speech(stamp=100)
+        self.start()
+        self.speech(stamp=101, frame=str(uuid.uuid4()))
+        with self.assertRaisesRegex(ValueError, "overlappingRepeat"):
+            self.read(now=102)
+
+    def test_genuinely_new_session_can_use_real_frame_after_mixed_refusal(self):
+        self.start()
+        self.speech()
+        self.segment()
+        self.session, self.frame = str(uuid.uuid4()), str(uuid.uuid4())
+        self.start()
+        self.speech(stamp=101)
+        self.assertEqual(self.read(now=102), (self.session, self.frame, 96, 103))
+
+    def test_delayed_mixed_session_start_and_frame_do_not_replace_new_call(self):
+        old_session = self.session
+        self.start()
+        self.speech()
+        self.segment()
+        self.session, self.frame = str(uuid.uuid4()), str(uuid.uuid4())
+        self.start()
+        self.start(session=old_session)
+        self.append("realtime_item", {"type": "frame", "id": str(uuid.uuid4()),
+                    "realtime_session_id": old_session, "observed_at_ms": 102000,
+                    "channels": {"voice_transcript": {"role": "user", "text": "Pause the video"}}})
+        self.speech(stamp=101)
+        self.assertEqual(self.read(now=103), (self.session, self.frame, 96, 103))
+
+    def test_unknown_session_segment_never_revives_interrupted_legacy_call(self):
+        self.speech()
+        self.segment(session=str(uuid.uuid4()))
+        self.start()  # Delayed start of the interrupted legacy call.
+        self.segment()
+        self.speech(stamp=101, frame=str(uuid.uuid4()))
+        self.assert_clock_unavailable()
+
+    def test_recovered_new_session_cannot_revive_prior_unstarted_frame(self):
+        old_session, old_frame = self.session, self.frame
+        self.speech()
+        self.session, self.frame = str(uuid.uuid4()), str(uuid.uuid4())
+        self.segment()
+        self.speech(stamp=101)
+        self.append("realtime_item", {"type": "frame", "id": old_frame,
+                    "realtime_session_id": old_session, "observed_at_ms": 100000,
+                    "channels": {"voice_transcript": {"role": "user", "text": "Pause the video"}}})
+        # B's first genuine canonical frame stays current; A's delayed frame is quarantined.
+        self.assertEqual(self.read(now=102), (self.session, self.frame, 96, 103))
+
+    def test_first_start_after_segment_binds_session_without_clearing_history(self):
+        self.segment()
+        self.start()
+        self.speech()
+        self.append("realtime_item", {"type": "frame", "id": str(uuid.uuid4()),
+                    "realtime_session_id": str(uuid.uuid4()), "observed_at_ms": 101000,
+                    "channels": {"voice_transcript": {"role": "user", "text": "Pause the video"}}})
+        self.assertEqual(self.read(), (self.session, self.frame, 95, 102))
+
+    def test_recovered_canonical_session_rejects_delayed_segment_only_call(self):
+        old_session = self.session
+        self.segment()
+        self.session, self.frame = str(uuid.uuid4()), str(uuid.uuid4())
+        self.segment()
+        self.speech(stamp=101)
+        self.append("realtime_item", {"type": "frame", "id": str(uuid.uuid4()),
+                    "realtime_session_id": old_session, "observed_at_ms": 100000,
+                    "channels": {"voice_transcript": {"role": "user", "text": "Pause the video"}}})
+        self.assertEqual(self.read(now=102), (self.session, self.frame, 96, 103))
+
 
 if __name__ == "__main__":
     unittest.main()

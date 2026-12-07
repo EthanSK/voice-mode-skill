@@ -72,6 +72,11 @@ def user_binding(path: Path, thread: Union[str, uuid.UUID], utterance: str, now:
     previous_delegation = None
     thread_verified = False
     closed = set()
+    started_session = None
+    segment_without_clock = False
+    seen_sessions = set()
+    legacy_sessions = set()
+    mixed_sessions = set()
     with path.open() as source:
         for line in source:
             if not any(tag in line[:160] for tag in ('"realtime_item"', '"session_meta"', '"response_item"')):
@@ -105,18 +110,64 @@ def user_binding(path: Path, thread: Union[str, uuid.UUID], utterance: str, now:
                 continue
             if event["type"] != "realtime_item":
                 continue
+            if item.get("type") == "realtime_session_started":
+                started = str(uuid.UUID(item["realtime_session_id"]))
+                if started in seen_sessions:
+                    if started == session and started not in mixed_sessions:
+                        started_session = started  # Bind a late first start without clearing its history.
+                    continue  # A replayed start cannot erase the same call's ownership history.
+                seen_sessions.add(started)
+                started_session = started
+                session = started_session
+                frames = []
+                delegation = previous_delegation = None
+                segment_without_clock = False
+                continue
             if item.get("type") == "realtime_session_closed":
                 closed.add(str(uuid.UUID(item["realtime_session_id"])))
+            if item.get("type") == "transcript_segment" and item.get("role") == "user":
+                segment_session = str(uuid.UUID(item["realtime_session_id"]))
+                if segment_session in closed:
+                    continue  # A known closed call cannot supply current intent.
+                seen_sessions.add(segment_session)
+                # An unclocked segment also interrupts an older session if its close/start
+                # pair was not retained. Never resurrect that old frame after another call recovers.
+                mixed_sessions.update(legacy_sessions)
+                # Current segments lack the canonical observed frame/audio clock. Their outer
+                # persistence time (or a copied field) cannot authorize native check: even check
+                # can bind a supplied frame in H Chat's journal. Invalidate older legacy intent
+                # and fail before all native subprocesses. Self-improved — 2026-12-07.
+                session = segment_session
+                frames = []
+                delegation = previous_delegation = None
+                segment_without_clock = True
+                continue
             voice = item.get("channels", {}).get("voice_transcript", {})
             if item.get("type") == "frame" and voice.get("role") == "user":
+                frame_session = str(uuid.UUID(item["realtime_session_id"]))
+                if frame_session in mixed_sessions:
+                    continue  # The unclocked gap lost its neighbor/occurrence boundary; don't revive it.
+                if started_session and frame_session != started_session:
+                    continue
+                if segment_without_clock and frame_session != session:
+                    continue  # An older/different call cannot repair the missing current clock.
                 stamp = item.get("observed_at_ms")
                 if type(stamp) not in (int, float) or not math.isfinite(stamp) or not isinstance(voice.get("text"), str):
                     raise ValueError("invalidUserFrame")
-                session = str(uuid.UUID(item["realtime_session_id"]))
+                session = frame_session
+                if segment_without_clock and started_session is None:
+                    started_session = session  # Only this recovered canonical call owns subsequent frames.
+                seen_sessions.add(session)
+                legacy_sessions.add(session)
+                segment_without_clock = False
                 frames.append(UserFrame(session, str(uuid.UUID(item["id"])), stamp / 1000, words(voice["text"])))
                 # Bound retained fragment data; larger/unmatched groups stay unavailable. — GPT-6.1 Sol
                 frames = frames[-64:]
-    if not thread_verified or not frames or session in closed:
+    if not thread_verified or session in closed:
+        raise ValueError("noLiveUserFrame")
+    if segment_without_clock:
+        raise ValueError("noAuthoritativeFrameClock")
+    if not frames:
         raise ValueError("noLiveUserFrame")
     current = frames[-1]
     group = (current,)
