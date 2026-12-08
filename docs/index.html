@@ -18,12 +18,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Red theatre curtains drawn back around a warmly lit stage, with the name Voice Mode Skill in the spotlight.">
+<meta property="og:image:alt" content="Voice Mode Skill between real red velvet theatre curtains, in front of a softly blurred opera house interior with warm balcony lights.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Voice Mode Skill">
 <meta name="twitter:description" content="During a live Codex Voice call, Codex gives the answer first, says it again when you ask “what?” and ends the call when you say “bye chat”.">
 <meta name="twitter:image" content="https://ethansk.github.io/voice-mode-skill/assets/social-card.png">
-<meta name="twitter:image:alt" content="Red theatre curtains drawn back around a warmly lit stage, with the name Voice Mode Skill in the spotlight.">
+<meta name="twitter:image:alt" content="Voice Mode Skill between real red velvet theatre curtains, in front of a softly blurred opera house interior with warm balcony lights.">
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -43,15 +43,10 @@
 
 <header class="stage" id="top">
   <div class="stage__scene" aria-hidden="true">
-    <div class="stage__backdrop"></div>
-    <div class="stage__beam"></div>
-    <div class="stage__floor"></div>
-    <img class="stage__curtain stage__curtain--left" src="assets/curtain.svg" alt="">
-    <img class="stage__curtain stage__curtain--right" src="assets/curtain-right.svg" alt="">
-    <div class="stage__valance"></div>
-    <div class="stage__lamp"></div>
-    <div class="stage__footlights"></div>
-    <div class="stage__audience"></div>
+    <div class="stage__hall"></div>
+    <div class="stage__light"></div>
+    <div class="stage__curtain stage__curtain--left"></div>
+    <div class="stage__curtain stage__curtain--right"></div>
   </div>
 
   <div class="stage__content">
@@ -192,9 +187,11 @@
 <footer class="foot">
   <p><a href="https://github.com/EthanSK/voice-mode-skill">GitHub <span aria-hidden="true">↗</span></a></p>
   <p>License: <a href="https://github.com/EthanSK/voice-mode-skill/blob/main/LICENSE">Ethan Source-Available No-Sale Terms v1.1</a>. This is not an OSI open-source license.</p>
+  <p class="foot__credit">Photos by <a href="https://www.pexels.com/photo/red-theater-curtain-drapes-on-stage-35962860/">Stephen Leonardi</a> and <a href="https://www.pexels.com/photo/elegant-empty-opera-house-interior-view-29582807/">Sheyda Nedaii</a> on Pexels.</p>
 </footer>
 
 <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
 <script src="site.js"></script>
+<script type="module" src="stage-lights.js"></script>
 </body>
 </html>

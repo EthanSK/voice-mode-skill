@@ -1,12 +1,22 @@
 #!/bin/sh
-# Rebuild all artwork and the social card from their editable sources.
+# Rebuild the derived hero photographs and the social card from their sources.
 #   sh art/build.sh
-# Needs python3 and a headless Chromium. Set CHROME to its binary if the
+# Sources: art/photos/opera-interior.jpg, art/photos/red-curtains.jpg (see
+# art/PHOTOGRAPHY.md) and art/social-card.html.
+# Needs ImageMagick (magick) and a headless Chromium. Set CHROME to its binary if the
 # default below (Playwright's cached headless shell) is not present.
 set -eu
 cd "$(dirname "$0")/.."
 
-python3 art/build_art.py
+# Opera interior: balcony tiers and lamps, softly blurred, with a warm bloom around its lamps.
+magick art/photos/opera-interior.jpg -crop 2000x1300+0+520 +repage -resize 1800x \
+  -gaussian-blur 0x5 \
+  \( +clone -threshold 80% -gaussian-blur 0x22 -fill '#ffb45a' -colorize 45 \) -compose screen -composite \
+  -modulate 96,118,100 -fill '#ff9a3c' -colorize 6 \
+  -strip -interlace Plane -quality 80 docs/assets/hero-interior.jpg
+# Red velvet: an unblurred portrait crop of the real curtain, used on both sides.
+magick art/photos/red-curtains.jpg -crop 800x1500+140+30 +repage -resize 640x \
+  -strip -interlace Plane -quality 84 docs/assets/hero-curtain.jpg
 
 CHROME="${CHROME:-$(ls -d "$HOME"/Library/Caches/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-mac-arm64/chrome-headless-shell 2>/dev/null | tail -1)}"
 if [ -z "$CHROME" ] || [ ! -x "$CHROME" ]; then
@@ -27,3 +37,9 @@ if command -v magick >/dev/null 2>&1; then
   magick docs/assets/social-card.png -alpha off -strip -define png:compression-level=9 docs/assets/social-card.png
 fi
 echo "wrote docs/assets/social-card.png"
+
+# Rebuild the optional Three.js subset from the pinned local r187 sources.
+# esbuild is a build-time tool only; the page has no CDN dependency.
+npm exec --yes --package=esbuild@0.28.2 -- esbuild art/three-exports.js \
+  --bundle --minify --format=esm --target=es2020 --legal-comments=external \
+  --outfile=docs/vendor/three.stage.min.js

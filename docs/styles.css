@@ -83,84 +83,49 @@ a:hover { color: #fff; }
   min-height: clamp(38rem, 92svh, 54rem);
   display: grid;
   align-items: center;
-  --curtain-w: clamp(4.25rem, 21vw, 22rem);
-  --valance-h: clamp(3.5rem, 9vw, 6.5rem);
+  --curtain-w: clamp(3.75rem, 19vw, 21rem);
 }
-.stage__scene { position: absolute; inset: 0; z-index: -1; }
+.stage__scene { position: absolute; inset: 0; z-index: -1; background: var(--house); }
 .stage__scene > * { position: absolute; }
 
-.stage__backdrop {
+/* A real opera interior, softly blurred so its balcony lamps become bokeh.
+   The blur and warm toning are baked into the derived JPEG (art/build.sh). */
+.stage__hall {
+  inset: 0;
+  background: url("assets/hero-interior.jpg") center 42% / cover no-repeat;
+}
+/* Warm stage light from above, then shade for legible text. No drawn scenery. */
+.stage__light {
   inset: 0;
   background:
-    radial-gradient(120% 70% at 50% 108%, rgba(255, 190, 96, .34), transparent 62%),
-    radial-gradient(70% 62% at 50% 34%, rgba(196, 72, 38, .32), transparent 72%),
-    linear-gradient(#1c0709, #2a0b0d 55%, #1a0608);
+    radial-gradient(58% 46% at 50% 0, rgba(255, 206, 132, .5), rgba(255, 170, 84, .12) 60%, transparent 100%),
+    radial-gradient(60% 54% at 50% 54%, rgba(20, 6, 7, .56), rgba(20, 6, 7, .2) 70%, transparent 100%),
+    linear-gradient(rgba(20, 6, 7, .1), rgba(20, 6, 7, .05) 60%, rgba(20, 6, 7, .7) 88%, var(--house) 100%);
 }
-/* the cone of the follow spot */
-.stage__beam {
-  inset: 0;
-  background: linear-gradient(rgba(255, 228, 168, .5), rgba(255, 206, 128, .1) 62%, transparent 92%);
-  clip-path: polygon(47% 0, 53% 0, 88% 100%, 12% 100%);
-  filter: blur(22px);
-  mix-blend-mode: screen;
-}
-/* the lamp itself: a hot core, an amber halo and a wide flare */
-.stage__lamp {
-  left: 50%; top: calc(var(--valance-h) * .92);
-  width: min(78rem, 190vw); aspect-ratio: 2 / 1;
-  transform: translate(-50%, -50%);
-  background:
-    radial-gradient(closest-side, #fff 0, #fff8e2 7%, rgba(255, 220, 150, .9) 15%, rgba(255, 176, 88, .38) 34%, rgba(255, 150, 70, .1) 58%, transparent 72%) center / 44% 88% no-repeat,
-    radial-gradient(closest-side, #fff, rgba(255, 226, 170, .7) 30%, rgba(255, 190, 110, .18) 60%, transparent 85%) center / 100% 5% no-repeat,
-    radial-gradient(closest-side, rgba(255, 210, 140, .22), transparent 80%) center / 82% 100% no-repeat;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: lamp 7s ease-in-out infinite alternate;
-}
-@keyframes lamp { from { opacity: .82; } to { opacity: 1; } }
-
-.stage__floor {
-  left: 0; right: 0; bottom: 0; height: clamp(6.5rem, 17%, 10rem);
-  background:
-    radial-gradient(60% 120% at 50% 0, rgba(255, 216, 150, .5), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 5.5rem),
-    linear-gradient(#7a4a22, #2c1408 85%);
-  border-top: 2px solid rgba(255, 226, 170, .45);
-}
+/* Real red velvet, photographed: a crop of the curtain photo on each side. */
 .stage__curtain {
   top: 0; bottom: 0; left: 0;
-  width: var(--curtain-w); height: 100%;
-  filter: drop-shadow(14px 0 22px rgba(0, 0, 0, .6));
-  transform-origin: left center;
-  animation: draw 1.5s cubic-bezier(.2, .7, .2, 1) both;
+  width: var(--curtain-w);
+  background:
+    linear-gradient(90deg, rgba(8, 2, 3, .62), rgba(8, 2, 3, 0) 46%, rgba(8, 2, 3, 0) 80%, rgba(8, 2, 3, .5)),
+    linear-gradient(rgba(8, 2, 3, .35), rgba(8, 2, 3, 0) 22%, rgba(8, 2, 3, 0) 62%, rgba(20, 6, 7, .9) 96%, var(--house)),
+    url("assets/hero-curtain.jpg") center top / cover no-repeat;
+  box-shadow: 0 0 46px 14px rgba(8, 2, 3, .7);
 }
-.stage__curtain--right {
-  left: auto; right: 0;
-  transform-origin: right center;
-  filter: drop-shadow(-14px 0 22px rgba(0, 0, 0, .6));
-}
-@keyframes draw { from { transform: scaleX(1.55); } to { transform: scaleX(1); } }
+.stage__curtain--right { left: auto; right: 0; transform: scaleX(-1); }
 
-.stage__valance {
-  top: 0; left: 0; right: 0; height: var(--valance-h);
-  background: url("assets/valance.svg") center top / auto 100% repeat-x;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55));
+/* Optional WebGL accents (stage-lights.js). Never receives input. */
+.stage__lights {
+  inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: 0; transition: opacity 1.6s ease;
 }
-.stage__footlights {
-  left: var(--curtain-w); right: var(--curtain-w);
-  bottom: clamp(3.4rem, 9%, 5rem); height: 1.1rem;
-  background: radial-gradient(circle at 50% 50%, #fff 0 12%, #ffd98a 22%, rgba(255, 180, 80, .5) 38%, transparent 58%) center / 3.4rem 100% space;
-  mix-blend-mode: screen;
-}
-.stage__audience {
-  left: 0; right: 0; bottom: -1px; height: clamp(3rem, 8vw, 5.2rem);
-  background: url("assets/audience.svg") center bottom / auto 100% repeat-x;
-}
+.stage__lights.is-lit { opacity: 1; }
 
 .stage__content {
   width: min(100%, 62rem);
   margin-inline: auto;
-  padding: calc(var(--valance-h) + 3.2rem) max(var(--gutter), calc(var(--curtain-w) * .5)) clamp(8rem, 20vh, 11rem);
+  padding: clamp(4.5rem, 12vh, 7rem) max(var(--gutter), calc(var(--curtain-w) * .62)) clamp(6rem, 16vh, 9rem);
   text-align: center;
   text-shadow: 0 2px 18px rgba(20, 4, 5, .85);
 }
@@ -333,6 +298,7 @@ a:hover { color: #fff; }
   display: grid; gap: .6rem; justify-items: center;
 }
 .foot p { max-width: 38rem; }
+.foot__credit { font-size: .875rem; }
 
 /* --------------------------------------------------------- small screens */
 @media (max-width: 40rem) {
@@ -350,7 +316,7 @@ a:hover { color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .stage__curtain, .stage__lamp { animation: none; }
+  .stage__lights { transition: none; }
   .copy:active { transform: none; }
 }
 
@@ -360,16 +326,10 @@ a:hover { color: #fff; }
 }
 
 /* ----------------------------------------------------------- social card
-   art/social-card.html reuses the stage above at a fixed 1200 × 630. */
-.card-stage {
-  width: 1200px; height: 630px; min-height: 0;
-  --curtain-w: 300px; --valance-h: 96px;
-}
-.card-stage .stage__curtain, .card-stage .stage__lamp { animation: none; }
-.card-stage .stage__floor { height: 120px; }
-.card-stage .stage__footlights { bottom: 64px; }
-.card-stage .stage__audience { height: 70px; }
-.card-stage .stage__content { width: 900px; padding: 150px 0 150px; }
+   art/social-card.html reuses the photographic stage above at 1200 × 630. */
+.card-stage { width: 1200px; height: 630px; min-height: 0; --curtain-w: 250px; }
+.card-stage .stage__hall { background-position: center 38%; }
+.card-stage .stage__content { width: 900px; padding: 0 0 20px; }
 .card-stage .stage__kicker { font-size: 19px; }
 .card-stage h1 { font-size: 108px; margin-top: 24px; white-space: nowrap; }
 .card-stage .stage__lead { font-size: 30px; line-height: 1.35; max-width: 600px; margin-top: 28px; }
