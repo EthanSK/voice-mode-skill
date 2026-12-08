@@ -34,7 +34,7 @@ The page loads derived files, not the originals. `sh art/build.sh` regenerates a
 **`docs/assets/stage-singer-1448.jpg`** (1448 × 1086) and **`stage-singer-800.jpg`** (800 × 600) from `stage-singer.png`
 
 - Resize only, no crop. Black point lifted 1.5 %, saturation +5 %. Progressive JPEG, quality 80.
-- CSS (`.hero__photo img`): `object-fit: cover`, anchored at the left edge and 62 % down on wide screens, so the spotlight rig and beam sit beside the title; 30 % / 55 % on phones. A short left-edge mask fades the photo into the black text column.
+- CSS (`.hero__photo img`): `object-fit: cover`, anchored 45 % across and 62 % down on wide screens to keep the singer visible in tall, narrow columns; 30 % / 55 % on phones. A short left-edge mask fades the photo into the black text column.
 
 **`docs/assets/singer-beam.png`** (240 × 180, greyscale) from `stage-singer.png`
 
