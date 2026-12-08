@@ -70,3 +70,6 @@ echo "wrote $A/social-card.png"
 npm exec --yes --package=esbuild@0.28.2 -- esbuild art/three-exports.js \
   --bundle --minify --format=esm --target=es2020 --legal-comments=external \
   --outfile=docs/vendor/three.stage.min.js
+
+# Returning visitors must load the styles, scripts and preview for this build.
+python3 art/version-assets.py
