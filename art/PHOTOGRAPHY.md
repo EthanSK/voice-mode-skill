@@ -42,6 +42,8 @@ The page loads derived files, not the originals. `sh art/build.sh` regenerates a
 - Resize to 240 px, take the green channel, blur σ 1.5, levels 4 %–45 %, then multiply by a soft window that keeps the left 40 % and upper 56 % of the frame, confining the effect to the beam beside the vocalist rather than the face.
 - `stage-lights.js` maps it through the same cover crop as the photo, so dust only appears in the real beam at every screen size.
 
+The former `stage-2000.jpg`, `stage-1000.jpg` and `stage-beam.png` URLs remain as generated compatibility assets for browsers holding older HTML or scripts. The build derives them from the current singer image and mask; they have no separate editable source. Current pages use the native-resolution singer filenames above.
+
 **`docs/assets/conductor-1536.jpg`** (1536 × 1024) and **`conductor-800.jpg`** (800 × 533) from `conductor.png`
 
 - Resize only, no crop or colour change; metadata stripped. Progressive JPEG, quality 82.

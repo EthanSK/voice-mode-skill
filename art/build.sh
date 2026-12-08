@@ -19,6 +19,13 @@ for W in 1448 800; do
     -strip -interlace Plane -quality 80 "$A/stage-singer-$W.jpg"
 done
 
+# Keep previous image URLs valid for browsers holding the older HTML. These
+# compatibility sizes derive from the same current hero; new pages use above.
+for W in 2000 1000; do
+  magick "$A/stage-singer-1448.jpg" -resize "${W}x" \
+    -strip -interlace Plane -quality 80 "$A/stage-$W.jpg"
+done
+
 # Conductor: an AI-generated image (art/generated/, see art/PHOTOGRAPHY.md).
 # Resize and compress only; its grain and warm monochrome are kept as made.
 for W in 1536 800; do
@@ -33,6 +40,7 @@ magick art/generated/stage-singer.png -resize 240x -channel G -separate +channel
   -blur 0x1.5 -level 4%,45% \
   -fx "u*min(1,max(0,(0.4-i/w)/0.12))*min(1,max(0,(0.56-j/h)/0.14))" \
   -strip -depth 8 "$A/singer-beam.png"
+cp "$A/singer-beam.png" "$A/stage-beam.png"
 
 # Empty seat rows for the What's Next band: wide for desktop, square for phones.
 magick art/photos/opera-interior.jpg -crop 2000x700+0+1967 +repage \
