@@ -20,7 +20,7 @@ const photo = frame && frame.querySelector('img');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (photo && !reduceMotion.matches && hasWebGL()) {
-  Promise.all([import('./vendor/three.stage.min.js'), loadMask('assets/singer-beam.png')])
+  Promise.all([import('./vendor/three.stage.min.js'), loadMask('assets/singer-beam.png?v=b152d2d85a90')])
     .then(([THREE, mask]) => start(THREE, mask))
     .catch(() => { /* the static photograph stays */ });
 }

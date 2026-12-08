@@ -1,6 +1,6 @@
 # Website assets
 
-Opus 5.5 designed the modern page: a black-and-white programme layout set in Archivo, with colour coming only from the images. The later singer edit and matching social card were integrated by Codex. `photos/` contains two licensed Pexels photographs; `generated/` contains the generated conductor and the stage edit with a fictional vocalist. [PHOTOGRAPHY.md](PHOTOGRAPHY.md) records credits, licences, provenance, prompts, crops and treatments. `social-card.html` composes the card from the derived singer image and the same font. `docs/assets/favicon.svg` is its own editable source.
+Opus 5.5 designed the modern page: a black-and-white programme layout set in Archivo, with colour coming only from the images. The later singer edit and matching social card were integrated by Codex. `photos/` contains two licensed Pexels photographs; `generated/` contains the generated conductor and the stage edit depicting Ethan singing. [PHOTOGRAPHY.md](PHOTOGRAPHY.md) records credits, licences, provenance, prompts, crops and treatments. `social-card.html` composes the card from the derived singer image and the same font. `docs/assets/favicon.svg` is its own editable source.
 
 Run `sh art/build.sh` from the repository root to rebuild the stage, conductor and seat JPEGs, the dust mask, the font subset, the 1200×630 PNG social card and the optional Three.js bundle. This needs ImageMagick, Python 3, `pyftsubset` (fontTools), Node/npm and headless Chromium; `CHROME=/path/to/binary` selects Chromium. The browser build uses a temporary profile.
 
@@ -10,4 +10,4 @@ Run `sh art/build.sh` from the repository root to rebuild the stage, conductor a
 
 The site has no remote runtime fonts, scripts, tracking or media requests. Three.js adds a few faint dust motes inside the hero image’s spotlight beam, beside the singer; the image alone is the complete static scene.
 
-The build finishes with `version-assets.py`, which derives CSS, script, favicon and social-image URL versions from their content. This keeps returning browsers and share previews from mixing a new page with previously cached assets. It updates only those version fields in the HTML; the maintained source files keep their normal names.
+The build finishes with `version-assets.py`, which derives CSS, script, favicon, hero-image and social-image URL versions from their content, including both responsive hero sizes and the script’s beam-mask URL. This keeps returning browsers and share previews from mixing a new page with previously cached assets. It updates only those version fields; the maintained source files keep their normal names.
