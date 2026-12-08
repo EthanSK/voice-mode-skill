@@ -1,6 +1,6 @@
 ---
 name: voice-mode-skill
-description: Use during an active live Voice conversation for prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Voice-only behavior excludes ordinary text, dictation, quoted speech and ended calls.
+description: Use during an active live Voice conversation for prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Also use to turn off Ultrafast when an ended or superseded Voice coordinator only monitors delegated chats under an active goal. This exception enables no live-call controls; ordinary text, dictation and quoted speech remain outside live-call behavior.
 ---
 
 # Voice Mode Skill
@@ -31,6 +31,8 @@ User-corrected — 2026-11-07: “Only if voice mode is currently like in progre
 
 Live-call instructions below apply only while an actual live voice conversation is active. Dictation into a text message is not live voice mode. Keep the coordinator's `🔊 Voice | <context>` identity during and after the call under [the voice identity rule](../new-chat-instructions/SKILL.md#active-and-resumed-voice-identity), preserving its pin. Once the current call ends, [keep its title unchanged](../new-chat-instructions/SKILL.md#after-voice-mode-ends) and handle remaining authored requests as ordinary text work. Reserve `(from voice)` for separate chats derived from that coordinator. Do not infer active or ended state from historical context or silence. An explicit platform `ENDED` state or ended-session `transcript_tail_flush` applies only to that call; do not call `end_realtime_voice_call` or `capture_screen_context` for it, and do not let its stale ended event override a newer active/resumed call. Naming correction requested — 2026-11-07.
 
+The only post-call exception here is [background monitoring speed](#background-monitoring-speed-after-voice); it does not enable live-call controls.
+
 ## Task ownership and coordination
 
 Use supported native Codex behavior and agent judgment for ordinary chat creation and coordination. Honor Ethan's explicit requests for a new chat, a message or a particular destination. Preserve established project/source ownership and one executor for overlapping changes or actions. Do not impose a separate chat per Voice request, a special coordinator/worker division, or custom waiting and report-back choreography. Avoid unnecessary routine interruptions. User-corrected — 2026-12-07.
@@ -42,6 +44,14 @@ Answer questions promptly from available evidence, including quick checks when u
 User-requested — 2026-12-08: prefer Ultrafast for an actual Voice coordinator. At the first tool-capable handoff of a new call, after its required pin and H Chat startup-speech read, use the supported native `set_thread_speed` for that exact chat and host, then verify the returned saved speed. Follow [native chat controls](../cross-task-coordination/references/native-chat-controls.md). Honor an explicit speed choice or newer manual selection, and preserve the model, reasoning effort and live audio settings. This agent setting can be applied directly without H Chat or Model Bar changing speed for it.
 
 The setter applies to the next turn. It cannot accelerate the running handoff or establish that the call's first response used Ultrafast. Continue the request in the same turn without a setup-only message, interruption or manufactured follow-up. If the control or tier is unavailable, report the precise gap and continue the work. H Chat's app-owned pre-connection startup remains a separate implementation responsibility wherever first-response configuration still needs it.
+
+## Background monitoring speed after Voice
+
+User-requested — 2026-12-08: if an old Voice coordinator is “just sitting there waiting for chats” under an active goal, turn off Ultrafast when there is a supported opportunity, so “literally just monitoring” the work does not drain usage.
+
+- Apply only after current evidence confirms its call ended or was superseded and the coordinator continues solely waiting for or monitoring delegated chats under an active goal. Silence, idle work or an old ended event overriding a newer live call is not that evidence. Keep the live-call Ultrafast preference and any explicit newer user speed choice.
+- At the next tool-capable opportunity, use the supported native per-chat speed setting for that exact coordinator and host to select Standard, the unaccelerated setting, following [native chat controls](../cross-task-coordination/references/native-chat-controls.md). Verify the returned saved speed before claiming success; it applies to the next turn, not the running turn.
+- Preserve its model, reasoning effort, goal and workers. Do not add a timer, watcher or extra model turn to change speed. If the control or requested speed is unavailable, report that precise limitation and continue monitoring.
 
 ## Checking the current Voice chat's speed
 
