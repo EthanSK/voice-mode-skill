@@ -1,6 +1,5 @@
-# Validate every public file and publish the checked static site using hosted runners.
-# The repository is the editable source; CI needs no personal device configuration.
-# — GPT-6.1 Sol
+# Validate the package, then publish its checked static site using hosted runners.
+# The separate deployment depends on the completed artifact-upload job.
 name: Check package and publish Pages
 
 on:
@@ -29,13 +28,28 @@ jobs:
       - run: python scripts/test_hchat_command.py
       - run: find docs -name "*.js" -exec node --check {} \;
 
-  pages:
-    name: Publish GitHub Pages
+  build-pages:
+    name: Prepare GitHub Pages artifact
     needs: validate
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs
+
+  pages:
+    name: Publish GitHub Pages
+    needs: build-pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -45,10 +59,5 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: docs
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
