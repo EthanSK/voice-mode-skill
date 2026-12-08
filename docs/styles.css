@@ -236,48 +236,17 @@ a:hover { text-decoration-thickness: 2px; }
   aspect-ratio: 3 / 2; object-fit: cover; object-position: 100% 0%;
   background: var(--house);
 }
-.spread__photo figcaption {
-  margin-top: .65rem;
-  text-align: right;
-  font-size: .6875rem; font-weight: 600; font-stretch: 125%;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--graphite);
-}
-
-/* The cue sheet: what you say, set large; what Codex does, beside it. */
-.script { margin-top: clamp(1.5rem, 4vw, 3rem); }
-.script__head, .cue {
+/* Plain bullet points for the Voice instructions. */
+.instructions {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: .5rem clamp(1.5rem, 5vw, 5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem clamp(2rem, 5vw, 5rem);
+  padding-left: 1.3rem;
+  list-style: disc;
+  font-size: 1.1875rem;
+  line-height: 1.5;
 }
-.script__head {
-  padding-bottom: 1rem;
-  font-size: .75rem; font-weight: 600; font-stretch: 125%;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--graphite);
-}
-.cue {
-  align-items: baseline;
-  padding: 1.5rem 0 1.65rem;
-  border-top: 1px solid var(--rule);
-}
-.cue:last-child { border-bottom: 1px solid var(--rule); }
-.cue dt {
-  font-size: clamp(1.875rem, 3.9vw, 3.375rem);
-  font-weight: 750; font-stretch: 70%;
-  line-height: 1; letter-spacing: -.005em;
-  text-wrap: balance;
-}
-.cue dd { max-width: 34rem; font-size: 1.125rem; line-height: 1.5; }
-
-.facts {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 2rem clamp(1.5rem, 4vw, 3rem);
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-.facts li { padding-top: 1rem; border-top: 2px solid var(--ink); }
-.facts p { margin-top: .45rem; color: var(--graphite); }
+.instructions li { padding-left: .2rem; }
 
 /* Install: a real sequence, so it is numbered. */
 .steps { counter-reset: step; display: grid; gap: 3rem; }
@@ -295,18 +264,6 @@ a:hover { text-decoration-thickness: 2px; }
 .step > * { grid-column: 2; }
 .step h3 { font-size: 1.3125rem; font-weight: 650; padding-top: .1rem; }
 .step__alt { margin-top: .6rem; color: var(--graphite); font-size: 1rem; }
-
-.ledger {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 2rem clamp(1.5rem, 4vw, 3rem);
-  margin-top: 2.25rem;
-}
-.ledger h3 {
-  font-size: .75rem; font-weight: 600; font-stretch: 125%;
-  letter-spacing: .1em; text-transform: uppercase;
-  padding-bottom: .75rem; border-bottom: 2px solid var(--ink);
-}
-.ledger li { padding: .8rem 0; border-bottom: 1px solid var(--rule); }
 
 /* -------------------------------------------------------------- encore
    Companion band: empty seats, waiting for what's next. */
@@ -385,7 +342,6 @@ a:hover { text-decoration-thickness: 2px; }
   .spread { row-gap: 2.25rem; }
   .spread__photo { grid-row: 1; margin-inline: calc(-1 * var(--gutter)); }
   .spread__photo img { aspect-ratio: 4 / 3; }
-  .spread__photo figcaption { padding-inline: var(--gutter); }
   .spread__text { grid-column: 1; grid-row: 2; padding-bottom: 0; }
 
   .encore { align-items: flex-end; min-height: 34rem; }
@@ -396,8 +352,7 @@ a:hover { text-decoration-thickness: 2px; }
   .bar { justify-content: flex-start; }
   .bar__links { gap: 0; margin-left: -.4rem; margin-right: 0; }
   .bar__links a { padding: .45rem .4rem; font-size: .8125rem; white-space: nowrap; }
-  .script__head { display: none; }
-  .cue { grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: 1.25rem 0 1.4rem; }
+  .instructions { grid-template-columns: minmax(0, 1fr); }
   .cmd { flex-direction: column; align-items: stretch; gap: .75rem; }
   .copy { width: 100%; }
   .step { grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: .75rem; }

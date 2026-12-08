@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice Mode Skill</title>
-<meta name="description" content="During a live Codex Voice call, Codex gives the answer first, says it again when you ask “what?” and ends the call when you say “bye chat”.">
+<meta name="description" content="Instructions for Codex Voice: direct answers, quick repeats, chat pinning, speed settings and call controls.">
 <link rel="canonical" href="https://ethansk.github.io/voice-mode-skill/">
 <meta name="theme-color" content="#0D0C0C">
 <link rel="icon" href="assets/favicon.svg?v=35f501ab5767" type="image/svg+xml">
@@ -12,21 +12,21 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Voice Mode Skill">
 <meta property="og:title" content="Voice Mode Skill">
-<meta property="og:description" content="During a live Codex Voice call, Codex gives the answer first, says it again when you ask “what?” and ends the call when you say “bye chat”.">
+<meta property="og:description" content="Instructions for Codex Voice: direct answers, quick repeats, chat pinning, speed settings and call controls.">
 <meta property="og:url" content="https://ethansk.github.io/voice-mode-skill/">
-<meta property="og:image" content="https://ethansk.github.io/voice-mode-skill/assets/social-card.png?v=c659bcfc20af">
+<meta property="og:image" content="https://ethansk.github.io/voice-mode-skill/assets/social-card.png?v=c260d1f16bcc">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Voice Mode Skill beside an AI-generated black-and-white close-up of a sweating conductor, baton raised.">
+<meta property="og:image:alt" content="Voice Mode Skill beside a black-and-white close-up of a conductor, baton raised.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Voice Mode Skill">
-<meta name="twitter:description" content="During a live Codex Voice call, Codex gives the answer first, says it again when you ask “what?” and ends the call when you say “bye chat”.">
-<meta name="twitter:image" content="https://ethansk.github.io/voice-mode-skill/assets/social-card.png?v=c659bcfc20af">
-<meta name="twitter:image:alt" content="Voice Mode Skill beside an AI-generated black-and-white close-up of a sweating conductor, baton raised.">
+<meta name="twitter:description" content="Instructions for Codex Voice: direct answers, quick repeats, chat pinning, speed settings and call controls.">
+<meta name="twitter:image" content="https://ethansk.github.io/voice-mode-skill/assets/social-card.png?v=c260d1f16bcc">
+<meta name="twitter:image:alt" content="Voice Mode Skill beside a black-and-white close-up of a conductor, baton raised.">
 
 <link rel="preload" href="assets/fonts/archivo.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="styles.css?v=abede6b88694">
+<link rel="stylesheet" href="styles.css?v=b92d1c741a6c">
 </head>
 <body>
 <a class="skip" href="#in-a-call">Skip to content</a>
@@ -34,7 +34,7 @@
 <nav class="bar" aria-label="Page">
   <a class="bar__name" href="#top">Voice Mode Skill</a>
   <ul class="bar__links">
-    <li><a href="#in-a-call">In a call</a></li>
+    <li><a href="#in-a-call">Instructions</a></li>
     <li><a href="#install">Install</a></li>
     <li><a href="#adapt">Adapt</a></li>
     <li><a href="#whats-next">What’s Next</a></li>
@@ -51,9 +51,8 @@
   </div>
 
   <div class="hero__text">
-    <p class="label">A Codex skill</p>
     <h1 class="hero__title"><span>Voice</span> <span>Mode</span> <span>Skill</span></h1>
-    <p class="hero__lead">During a live Codex Voice call, Codex gives the answer first, says it again when you ask “what?” and ends the call when you say “bye chat”.</p>
+    <p class="hero__lead">Instructions for Codex Voice.</p>
 
     <div class="cmd-group">
       <p class="label" id="hero-install-label">Install by asking Codex</p>
@@ -70,8 +69,7 @@
     <section class="section section--wide" id="in-a-call" aria-labelledby="in-a-call-title">
       <div class="section__head spread">
         <div class="spread__text">
-          <h2 id="in-a-call-title">What Changes in a Call</h2>
-          <p class="section__intro">A skill is a set of instructions Codex follows. This one applies only during a live Voice conversation, not typed messages or dictation.</p>
+          <h2 id="in-a-call-title">Instructions for Voice Mode</h2>
         </div>
         <figure class="spread__photo">
           <img src="assets/conductor-1536.jpg"
@@ -79,53 +77,20 @@
                sizes="(min-width: 56.25rem) 55vw, 100vw"
                width="1536" height="1024" loading="lazy"
                alt="A conductor mid-performance, sweat running down his face, baton raised towards the orchestra.">
-          <figcaption>AI-generated image</figcaption>
         </figure>
       </div>
 
-      <div class="script">
-        <div class="script__head" aria-hidden="true">
-          <span>You</span>
-          <span>Codex</span>
-        </div>
-        <dl>
-          <div class="cue">
-            <dt>Ask a question</dt>
-            <dd>The answer comes first. Detail follows only when it’s useful.</dd>
-          </div>
-          <div class="cue">
-            <dt>“What?”</dt>
-            <dd>Says the same answer again straight away, without looking it up a second time.</dd>
-          </div>
-          <div class="cue">
-            <dt>“Yeah, continue”</dt>
-            <dd>Finishes the sentence you cut off, then answers what you interrupted to say.</dd>
-          </div>
-          <div class="cue">
-            <dt>Talk over a video, or quote someone</dt>
-            <dd>Picks out your request and treats the rest as background. If it’s unclear who spoke, it asks before acting.</dd>
-          </div>
-          <div class="cue">
-            <dt>“Bye chat”</dt>
-            <dd>Ends the current call, if Codex has a way to end calls. “Turn it off” about music or a device keeps the call open.</dd>
-          </div>
-        </dl>
-      </div>
-
-      <ul class="facts">
-        <li>
-          <h3>Voice Comes From Codex</h3>
-          <p>Codex supplies Voice and its call controls. The skill doesn’t add them.</p>
-        </li>
-        <li>
-          <h3>Chats Stay Normal</h3>
-          <p>Codex creates and manages chats as it usually does. You don’t need a new chat, a wait or a callback.</p>
-        </li>
-        <li>
-          <h3>Integrations Are Optional</h3>
-          <p>H Chat, Ethan’s wake-phrase app, and other personal integrations aren’t required or included. The checks against repeating an action only apply with them.</p>
-        </li>
+      <ul class="instructions">
+        <li>Answer questions first, then give detail when useful.</li>
+        <li>Repeat the answer when you say “what?”.</li>
+        <li>Finish the interrupted sentence when you say “yeah, continue”.</li>
+        <li>Ignore background video and respond to your own questions.</li>
+        <li>Pin and name new Voice chats, keeping their Voice title after the call.</li>
+        <li>Prefer Ultrafast for Voice chats when available, keeping your chosen model.</li>
+        <li>End the current call on an explicit sign-off.</li>
+        <li>With H Chat, read startup speech and avoid repeating its commands.</li>
       </ul>
+      <p class="note">Uses the controls available in your Codex setup. Speed changes apply from the next turn. H Chat is optional.</p>
     </section>
 
     <section class="section" id="install" aria-labelledby="install-title">
@@ -156,10 +121,10 @@
       </ol>
     </section>
 
-    <section class="section" id="adapt" aria-labelledby="adapt-title">
+    <section class="section section--last" id="adapt" aria-labelledby="adapt-title">
       <div class="section__head">
-        <h2 id="adapt-title">Adapt It to Your Setup</h2>
-        <p class="section__intro">The skill is written for Ethan, so it mentions his Macs, apps and chats. Ask Codex to adapt your installed copy to you. This doesn’t need a Voice call.</p>
+        <h2 id="adapt-title">Your Setup</h2>
+        <p class="section__intro">Written for Ethan’s setup. Ask Codex to adapt your installed copy to you.</p>
       </div>
 
       <div class="section__body">
@@ -168,34 +133,8 @@
           <button class="copy" type="button" data-copy="cmd-adapt" aria-label="Copy adapt request">Copy</button>
         </div>
 
-        <div class="ledger">
-          <div>
-            <h3>Edited</h3>
-            <ul>
-              <li>Your installed copy of the skill and its configuration</li>
-              <li>References to Ethan’s chats, devices and history that don’t apply to you</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Left Alone</h3>
-            <ul>
-              <li>Your chats: none are deleted, unpinned or messaged</li>
-              <li>Your hardware, apps and settings</li>
-              <li>Ethan’s actions: none are replayed</li>
-            </ul>
-          </div>
-        </div>
-        <p class="note">The adaptation instructions are in their own file, which Codex reads only for someone other than Ethan.</p>
-      </div>
-    </section>
-
-    <section class="section section--last" id="updates" aria-labelledby="updates-title">
-      <div class="section__head">
-        <h2 id="updates-title">Weekly Update Check</h2>
-      </div>
-      <div class="section__body">
-        <p class="section__intro">Once a week, Codex can check for a new version. It explains the change and asks before installing, and your adaptations are kept.</p>
-        <p class="note">The check is optional. No background updater or analytics is installed.</p>
+        <p class="note">Edits the skill and its configuration. Leaves your chats, apps and hardware alone.</p>
+        <p class="note">Optional weekly update checks ask before installing and preserve your changes.</p>
       </div>
     </section>
   </div>
@@ -209,7 +148,6 @@
       <p class="label">Companion skill</p>
       <h2 id="whats-next-title">What’s Next</h2>
       <p class="encore__lead">During a Codex Voice call, ask “what’s next?” and get the next pinned chat to work through and complete.</p>
-      <p class="encore__note">A separate skill. You don’t need it to install Voice Mode Skill.</p>
       <a class="button" href="https://ethansk.github.io/whats-next/" aria-label="What’s Next website">Website <span aria-hidden="true">↗</span></a>
     </div>
   </section>
@@ -221,8 +159,8 @@
     <li><a href="https://github.com/EthanSK/voice-mode-skill">GitHub <span aria-hidden="true">↗</span></a></li>
     <li><a href="https://ethansk.github.io/whats-next/">What’s Next <span aria-hidden="true">↗</span></a></li>
   </ul>
-  <p>License: <a href="https://github.com/EthanSK/voice-mode-skill/blob/main/LICENSE">Ethan Source-Available No-Sale Terms v1.1</a>. This is not an OSI open-source license.</p>
-  <p class="foot__credit">Photos by <a href="https://www.pexels.com/photo/people-at-theater-713149/">Monica Silvestre</a> and <a href="https://www.pexels.com/photo/elegant-empty-opera-house-interior-view-29582807/">Sheyda Nedaii</a> on Pexels. The conductor is an AI-generated image, not a real person.</p>
+  <p><a href="https://github.com/EthanSK/voice-mode-skill/blob/main/LICENSE">License</a></p>
+  <p class="foot__credit">Photos by <a href="https://www.pexels.com/photo/people-at-theater-713149/">Monica Silvestre</a> and <a href="https://www.pexels.com/photo/elegant-empty-opera-house-interior-view-29582807/">Sheyda Nedaii</a> on Pexels.</p>
 </footer>
 
 <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
