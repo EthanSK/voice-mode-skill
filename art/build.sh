@@ -1,7 +1,7 @@
 #!/bin/sh
 # Rebuild every derived website asset from its source.
 #   sh art/build.sh
-# Sources: art/photos/*.jpg and art/generated/conductor.png (see
+# Sources: art/photos/*.jpg and art/generated/*.png (see
 # art/PHOTOGRAPHY.md), art/fonts/ (Archivo, OFL), art/social-card.html and
 # art/three-exports.js.
 # Needs ImageMagick (magick), pyftsubset (fontTools), Node/npm and a headless
@@ -11,12 +11,12 @@ set -eu
 cd "$(dirname "$0")/.."
 A=docs/assets
 
-# Stage photograph: hero and social card. A light grade only: lift the black
-# point slightly and add a touch of saturation; the light is the photographer's.
-for W in 2000 1000; do
-  magick art/photos/theater-stage.jpg -resize "${W}x" \
+# Stage composite: the licensed theatre photograph with an added vocalist.
+# Keep the same light grade and never upscale the generated source.
+for W in 1448 800; do
+  magick art/generated/stage-singer.png -resize "${W}x" \
     -level 1.5%,100% -modulate 100,105,100 \
-    -strip -interlace Plane -quality 80 "$A/stage-$W.jpg"
+    -strip -interlace Plane -quality 80 "$A/stage-singer-$W.jpg"
 done
 
 # Conductor: an AI-generated image (art/generated/, see art/PHOTOGRAPHY.md).
@@ -29,10 +29,10 @@ done
 # Beam mask for the optional dust effect: the spotlight haze is near white,
 # so the green channel finds it while the red curtain stays dark. A soft
 # window keeps it to the open air where the real beam is.
-magick art/photos/theater-stage.jpg -resize 240x -channel G -separate +channel \
+magick art/generated/stage-singer.png -resize 240x -channel G -separate +channel \
   -blur 0x1.5 -level 4%,45% \
-  -fx "u*min(1,max(0,(0.5-i/w)/0.12))*min(1,max(0,(0.56-j/h)/0.14))" \
-  -strip -depth 8 "$A/stage-beam.png"
+  -fx "u*min(1,max(0,(0.4-i/w)/0.12))*min(1,max(0,(0.56-j/h)/0.14))" \
+  -strip -depth 8 "$A/singer-beam.png"
 
 # Empty seat rows for the What's Next band: wide for desktop, square for phones.
 magick art/photos/opera-interior.jpg -crop 2000x700+0+1967 +repage \

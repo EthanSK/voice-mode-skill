@@ -1,9 +1,9 @@
-// Optional: dust drifting in the hero photograph's real spotlight beam.
+// Optional: dust drifting in the hero image's spotlight beam.
 //
 // What it does: a few dozen faint motes float slowly through the beam that is
 // already in the photo. Their brightness comes from a small mask made from the
-// photo itself (assets/stage-beam.png, built by art/build.sh), so they only
-// catch the light where the real beam is and fade as they drift out of it.
+// image itself (assets/singer-beam.png, built by art/build.sh), so they only
+// catch the light in the beam and fade as they drift out of it.
 // The mask is in photo coordinates, so the motes stay on the beam at every
 // crop and screen size.
 //
@@ -20,7 +20,7 @@ const photo = frame && frame.querySelector('img');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (photo && !reduceMotion.matches && hasWebGL()) {
-  Promise.all([import('./vendor/three.stage.min.js'), loadMask('assets/stage-beam.png')])
+  Promise.all([import('./vendor/three.stage.min.js'), loadMask('assets/singer-beam.png')])
     .then(([THREE, mask]) => start(THREE, mask))
     .catch(() => { /* the static photograph stays */ });
 }
