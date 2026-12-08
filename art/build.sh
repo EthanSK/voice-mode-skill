@@ -1,42 +1,69 @@
 #!/bin/sh
-# Rebuild the derived hero photographs and the social card from their sources.
+# Rebuild every derived website asset from its source.
 #   sh art/build.sh
-# Sources: art/photos/opera-interior.jpg, art/photos/red-curtains.jpg (see
-# art/PHOTOGRAPHY.md) and art/social-card.html.
-# Needs ImageMagick (magick) and a headless Chromium. Set CHROME to its binary if the
-# default below (Playwright's cached headless shell) is not present.
+# Sources: art/photos/*.jpg and art/generated/conductor.png (see
+# art/PHOTOGRAPHY.md), art/fonts/ (Archivo, OFL), art/social-card.html and
+# art/three-exports.js.
+# Needs ImageMagick (magick), pyftsubset (fontTools), Node/npm and a headless
+# Chromium. Set CHROME to its binary if the default below (Playwright's cached
+# headless shell) is not present.
 set -eu
 cd "$(dirname "$0")/.."
+A=docs/assets
 
-# Opera interior: balcony tiers and lamps, softly blurred, with a warm bloom around its lamps.
-magick art/photos/opera-interior.jpg -crop 2000x1300+0+520 +repage -resize 1800x \
-  -gaussian-blur 0x5 \
-  \( +clone -threshold 80% -gaussian-blur 0x22 -fill '#ffb45a' -colorize 45 \) -compose screen -composite \
-  -modulate 96,118,100 -fill '#ff9a3c' -colorize 6 \
-  -strip -interlace Plane -quality 80 docs/assets/hero-interior.jpg
-# Red velvet: an unblurred portrait crop of the real curtain, used on both sides.
-magick art/photos/red-curtains.jpg -crop 800x1500+140+30 +repage -resize 640x \
-  -strip -interlace Plane -quality 84 docs/assets/hero-curtain.jpg
+# Stage photograph: hero and social card. A light grade only: lift the black
+# point slightly and add a touch of saturation; the light is the photographer's.
+for W in 2000 1000; do
+  magick art/photos/theater-stage.jpg -resize "${W}x" \
+    -level 1.5%,100% -modulate 100,105,100 \
+    -strip -interlace Plane -quality 80 "$A/stage-$W.jpg"
+done
 
+# Conductor: an AI-generated image (art/generated/, see art/PHOTOGRAPHY.md).
+# Resize and compress only; its grain and warm monochrome are kept as made.
+for W in 1536 800; do
+  magick art/generated/conductor.png -resize "${W}x" \
+    -strip -interlace Plane -quality 82 "$A/conductor-$W.jpg"
+done
+
+# Beam mask for the optional dust effect: the spotlight haze is near white,
+# so the green channel finds it while the red curtain stays dark. A soft
+# window keeps it to the open air where the real beam is.
+magick art/photos/theater-stage.jpg -resize 240x -channel G -separate +channel \
+  -blur 0x1.5 -level 4%,45% \
+  -fx "u*min(1,max(0,(0.5-i/w)/0.12))*min(1,max(0,(0.56-j/h)/0.14))" \
+  -strip -depth 8 "$A/stage-beam.png"
+
+# Empty seat rows for the What's Next band: wide for desktop, square for phones.
+magick art/photos/opera-interior.jpg -crop 2000x700+0+1967 +repage \
+  -modulate 96,100,100 -strip -interlace Plane -quality 78 "$A/seats-wide.jpg"
+magick art/photos/opera-interior.jpg -crop 700x700+600+1967 +repage -resize 900x \
+  -modulate 96,100,100 -strip -interlace Plane -quality 78 "$A/seats-square.jpg"
+
+# Archivo variable font (width and weight axes), Latin subset as WOFF.
+pyftsubset art/fonts/Archivo-Variable.ttf \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+2010-2015,U+2018-201F,U+2026,U+2190-2197,U+2212" \
+  --layout-features='kern,liga,calt,case,tnum' --name-IDs='*' \
+  --flavor=woff --output-file="$A/fonts/archivo.woff"
+cp art/fonts/OFL.txt "$A/fonts/OFL.txt"
+
+# Social card: a headless-browser screenshot of art/social-card.html.
 CHROME="${CHROME:-$(ls -d "$HOME"/Library/Caches/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-mac-arm64/chrome-headless-shell 2>/dev/null | tail -1)}"
 if [ -z "$CHROME" ] || [ ! -x "$CHROME" ]; then
   echo "No headless Chromium found. Set CHROME=/path/to/binary and rerun." >&2
   exit 1
 fi
-
 PROFILE="$(mktemp -d /tmp/vms-card-profile.XXXXXX)"
 "$CHROME" --headless --disable-gpu --hide-scrollbars --no-first-run \
   --user-data-dir="$PROFILE" --force-device-scale-factor=1 \
-  --window-size=1200,630 --virtual-time-budget=3000 \
-  --screenshot="$PWD/docs/assets/social-card.png" \
+  --allow-file-access-from-files \
+  --window-size=1200,630 --virtual-time-budget=4000 \
+  --screenshot="$PWD/$A/social-card.png" \
   "file://$PWD/art/social-card.html" >/dev/null 2>&1
 rm -rf "$PROFILE"
-
 # Flatten to opaque 8-bit RGB and strip metadata.
-if command -v magick >/dev/null 2>&1; then
-  magick docs/assets/social-card.png -alpha off -strip -define png:compression-level=9 docs/assets/social-card.png
-fi
-echo "wrote docs/assets/social-card.png"
+magick "$A/social-card.png" -alpha off -strip -define png:compression-level=9 "$A/social-card.png"
+echo "wrote $A/social-card.png"
 
 # Rebuild the optional Three.js subset from the pinned local r187 sources.
 # esbuild is a build-time tool only; the page has no CDN dependency.

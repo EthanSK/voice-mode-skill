@@ -1,28 +1,46 @@
 <!doctype html>
 <!-- Editable source for docs/assets/social-card.png (1200 × 630).
-     It reuses the site's stage (docs/styles.css) and derived photographs (docs/assets/hero-*.jpg),
-     so the card always matches the page. Rebuild with: sh art/build.sh -->
+     The page's conductor image and typeface; he looks and points towards
+     the title. Rebuild with: sh art/build.sh -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Voice Mode Skill social card</title>
-<link rel="stylesheet" href="../docs/styles.css">
 <style>
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #140607; }
+  @font-face {
+    font-family: "Archivo";
+    src: url("../docs/assets/fonts/archivo.woff") format("woff");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0D0C0C; }
+  .card { position: relative; width: 1200px; height: 630px; font-family: "Archivo", sans-serif; color: #F7F6F3; }
+  .photo {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 790px;
+    background: url("../docs/assets/conductor-1536.jpg") 45% 0% / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent);
+  }
+  .text { position: absolute; left: 818px; right: 48px; bottom: 56px; }
+  .label {
+    font-size: 16px; font-weight: 600; font-stretch: 125%;
+    letter-spacing: .1em; text-transform: uppercase; color: #B9B6B0;
+  }
+  h1 {
+    margin: 18px 0 0;
+    font-size: 138px; font-weight: 800; font-stretch: 62%;
+    line-height: .84; letter-spacing: -.012em;
+  }
+  h1 span { display: block; }
+  p.lead { margin: 26px 0 0; font-size: 24px; line-height: 1.32; color: #E4E1DB; }
 </style>
 </head>
 <body>
-<div class="stage card-stage">
-  <div class="stage__scene">
-    <div class="stage__hall"></div>
-    <div class="stage__light"></div>
-    <div class="stage__curtain stage__curtain--left"></div>
-    <div class="stage__curtain stage__curtain--right"></div>
-  </div>
-  <div class="stage__content">
-    <p class="stage__kicker">A Codex skill</p>
-    <h1>Voice Mode Skill</h1>
-    <p class="stage__lead">Answers first, quick repeats and <span style="white-space:nowrap">“bye chat”</span> for live Codex Voice calls.</p>
+<div class="card">
+  <div class="photo"></div>
+  <div class="text">
+    <div class="label">A Codex skill</div>
+    <h1><span>Voice</span> <span>Mode</span> <span>Skill</span></h1>
+    <p class="lead">Answers first, quick repeats and “bye&nbsp;chat” for live Codex Voice calls.</p>
   </div>
 </div>
 </body>
