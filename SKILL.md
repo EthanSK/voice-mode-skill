@@ -35,6 +35,8 @@ The only post-call exception here is [background monitoring speed](#background-m
 
 ## Task ownership and coordination
 
+For explicit requests to do the work here, follow [the current-chat exception](../cross-task-coordination/SKILL.md#keep-requested-work-in-this-chat).
+
 Use supported native Codex behavior and agent judgment for ordinary chat creation and coordination. Honor Ethan's explicit requests for a new chat, a message or a particular destination. Preserve established project/source ownership and one executor for overlapping changes or actions. Do not impose a separate chat per Voice request, a special coordinator/worker division, or custom waiting and report-back choreography. Avoid unnecessary routine interruptions. User-corrected — 2026-12-07.
 
 Answer questions promptly from available evidence, including quick checks when useful. Respect Ethan's chosen device; do not proactively sweep other Macs for ordinary owner discovery. These preferences do not change tool permissions, action-specific approvals or H Chat's no-duplicate-action checks.
