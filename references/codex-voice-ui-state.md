@@ -1,10 +1,28 @@
 # Codex Voice UI state: reading mic and speaker mute
 
-This is the canonical shared reference for how another app (Agent Flow, H Chat or an agent) can tell whether a live Codex Voice call's microphone and speakers are muted, and when it may fall back to the Voice shortcuts. Consumers link here instead of copying these facts. Repository contracts stay in their own repositories: Agent Flow's `.agents/skills/learnings/references/codex-voice-accessibility.md` and its `LEARNINGS.md`, and H Chat's `LEARNINGS.md`.
+This is the canonical shared reference for Codex Voice shortcut dispatch and historical mute-state reading. Consumers link here instead of copying these facts. Repository contracts stay in their own repositories: Agent Flow's `.agents/skills/learnings/references/codex-voice-accessibility.md` and its `LEARNINGS.md`, and H Chat's `LEARNINGS.md`.
 
 ## Ethan's preference
 
-Latest Agent Flow recording request, user-requested — 2026-11-28: preserve the
+**Current request — 2026-12-07:** Ethan asked for everything with a Codex shortcut
+to send that shortcut directly, without Accessibility checks getting in the way.
+For Agent Flow recording and H Chat's configured Codex controls, dispatch the actual
+configured shortcut once. Do not require an AX preflight, visible mute controls,
+exposure preparation, state confirmation or readback wait before dispatch. Preserve
+the existing bindings, occurrence ownership and same-call identity using native
+metadata; do not make inaccessible Voice UI a prerequisite again. Actions without
+a real configured shortcut need their existing supported route, not an invented key.
+
+Direct toggle dispatch does not establish the previous or resulting mute state.
+Keep recording start/stop ownership paired to the shortcut actually sent, avoid
+duplicate or retry toggles, and report sent versus independently observed effects
+honestly. This supersedes the November read-first/state-preservation prerequisites
+below for these shortcut controls. Implementation and installed verification remain
+with each app's owner; changing this guide alone does not install a repair.
+
+### Superseded state-reading policies and evidence
+
+Earlier Agent Flow recording request, user-requested — 2026-11-28: preserve the
 current Voice speaker/microphone state, including a mute already set by H Chat
 or Ethan. Leave an already-required state alone and restore only the recording's
 own same-call change. This supersedes the 24 November direct-toggle/reader-OFF
@@ -15,8 +33,8 @@ cannot attribute unseen later external changes or confirm audible acceptance;
 unknown is not authority for a blind toggle. Do not simply re-enable the old
 exposure/readback path or add polling to conceal that limitation.
 
-The older scoped choices below remain history and still govern H Chat where
-explicitly stated; the latest Agent Flow request above takes precedence.
+The older scoped choices below remain historical evidence. The current direct-shortcut
+request above takes precedence over conflicting Accessibility prerequisites.
 
 Earlier scoped overrides, user-requested — 2026-11-24: Agent Flow's recording speaker integration sends its configured output toggle directly, retaining its same-call and once-per-recording ownership. It must not require visible Voice controls or read speaker state before posting. H Chat's explicit microphone and speaker commands also send the native toggle once without button reads, focus recovery or readback waits; Ethan explicitly confirmed that repeated “mute” may toggle back. Report dispatch and unverified effect honestly. These exceptions replace the read-first requirements below for those paths only; Start, End, passive call observation and unrelated controls are separate. Source: “🔊 Codex shortcuts and app checks”, `01a20d9b-3008-7f93-a2af-9c2bbe62a411`.
 
