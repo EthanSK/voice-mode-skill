@@ -45,9 +45,9 @@ Answer questions promptly from available evidence, including quick checks when u
 
 ## Voice startup speed
 
-User-requested — 2026-12-08: prefer Ultrafast for an actual Voice coordinator. At the first tool-capable handoff of a new call, after its required pin and H Chat startup-speech read, use the supported native `set_thread_speed` for that exact chat and host, then verify the returned saved speed. Follow [native chat controls](../cross-task-coordination/references/native-chat-controls.md). Honor an explicit speed choice or newer manual selection, and preserve the model, reasoning effort and live audio settings. This agent setting can be applied directly without H Chat or Model Bar changing speed for it.
+User-requested — 2026-12-12: for a new Voice chat created by H Chat, use its configured model, speed and reasoning. Follow [H Chat’s startup request](#h-chats-startup-request) once. Its bundled instructions own the one-time handoff for any unfinished settings. Never independently force Ultrafast, promote an explicit Fast choice, race H Chat, override later manual choices or change a reused chat. If the origin or the handoff is uncertain, preserve the existing settings.
 
-The setter applies to the next turn. It cannot accelerate the running handoff or establish that the call's first response used Ultrafast. Continue the request in the same turn without a setup-only message, interruption or manufactured follow-up. If the control or tier is unavailable, report the precise gap and continue the work. H Chat's app-owned pre-connection startup remains a separate implementation responsibility wherever first-response configuration still needs it.
+Only for a new Voice coordinator positively known to have been created outside H Chat, retain the 8 December Ultrafast preference when supported and no later explicit choice exists. Use the exact-thread [native chat controls](../cross-task-coordination/references/native-chat-controls.md). A saved speed affects the next turn and cannot prove the first reply’s speed. Continue the conversation without a setup-only turn.
 
 ## Background monitoring speed after Voice
 
