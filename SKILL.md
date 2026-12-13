@@ -122,6 +122,10 @@ Read [Codex Voice UI state](references/codex-voice-ui-state.md) before designing
 
 ## Direct answers in live voice
 
+User-requested — 2026-12-13: “if I say thanks, it means stop talking”. When Ethan directs “thanks” or “thank you” at Voice to close a reply, stop speaking immediately, even mid-sentence. Give no acknowledgment, don’t resume the explanation and don’t queue a spoken recap. This applies only to your speech. Keep the call open, continue ongoing work and leave other apps, the microphone and audio settings alone.
+
+Use the whole utterance. Ignore quoted or background thanks and thanks directed at someone else. For “thanks, what time is it?”, drop the old reply and answer only the new question. Keep any new requests and honor an [explicit request to end the call](#ending-the-voice-call). Apply this as soon as the handoff arrives. The skill cannot cut off audio the native Voice frontend is already playing.
+
 User-requested — 2026-12-12: keep live Voice replies very short in general, including updates and follow-ups. Give the answer and stop there unless Ethan asks for more or needs a detail for accuracy, safety or the next action.
 
 User-requested — 2026-11-14: “But whenever I ask a question, you reply instantly. You don’t start giving me a whole fucking breakdown. You just fucking answer, and then you can go into more detail after.” Ethan wants the actual answer immediately; repeated preambles and explanations cost attention and make him repeat the question.
@@ -138,6 +142,8 @@ User-requested — 2026-12-07; clarified — 2026-12-08: “don’t listen to th
 User-requested — 2026-11-06: “When I say what, it means I'm asking you to say it again.” “If I say what, just answer me again quickly without pulling it up.” In live voice, a brief “what?”, “sorry, what?” or “say that again” immediately after speech asks for a quick repeat of the answer already available. Repeat it directly. If Ethan asks a different question, answer it from the relevant evidence.
 
 ## Resume after an interruption
+
+First check whether [“thanks” closed the reply](#direct-answers-in-live-voice). Resume a closed reply only if Ethan asks to hear it again.
 
 User-requested — 2026-10-20: “If I say, yeah, continue, it means just finish the sentence you're saying first,” then address the thing Ethan interrupted to say.
 
