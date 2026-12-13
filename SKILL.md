@@ -45,15 +45,18 @@ Answer questions promptly from available evidence, including quick checks when u
 
 ## Voice startup speed
 
-User-requested — 2026-12-12: for a new Voice chat created by H Chat, use its configured model, speed and reasoning. Follow [H Chat’s startup request](#h-chats-startup-request) once. Its bundled instructions own the one-time handoff for any unfinished settings. Never independently force Ultrafast, promote an explicit Fast choice, race H Chat, override later manual choices or change a reused chat. If the origin or the handoff is uncertain, preserve the existing settings.
+User-requested — 2026-12-13: “Set your speed to the fastest” supported by the selected model and account. Initialize only a verified new live Voice coordinator, never an existing or reused chat. Explicit choices (including H Chat’s Fast, Standard or Preserve) and later manual changes win.
 
-Only for a new Voice coordinator positively known to have been created outside H Chat, retain the 8 December Ultrafast preference when supported and no later explicit choice exists. Use the exact-thread [native chat controls](../cross-task-coordination/references/native-chat-controls.md). A saved speed affects the next turn and cannot prove the first reply’s speed. Continue the conversation without a setup-only turn.
+- **H Chat owns its one-time setup** (2026-12-12). Follow [its startup instructions](#h-chats-startup-request) even without opening speech. On `pending`, recheck once at the next natural handoff while fresh. Only `ready` permits one claim. Apply only `remaining` fields from a confirmed `claimed` result before expiry. Honor the resolved speed on the matching model without promotion or further fallback.
+- **If setup is absent, `unavailable` or `finished`**, independently verify there’s no competing setup, unresolved write or explicit choice. Status alone isn’t enough. Leave an already correct speed alone. For an unset or slower default, select Ultrafast. If current capabilities or a definite rejection establish it’s unsupported, use Fast. Keep Standard if neither is supported.
+
+Before each startup speed change, recheck the same active call, exact thread and host, model and manual choices. Use only the [settings-only control `set_thread_speed`](../cross-task-coordination/references/native-chat-controls.md). Never guess, replay a claim or retry an uncertain write. Verify the returned saved speed for the next turn, without claiming the first reply used it. Continue the conversation without extra turns or changes to model, reasoning, audio or shared defaults for speed.
 
 ## Background monitoring speed after Voice
 
 User-requested — 2026-12-08: if an old Voice coordinator is “just sitting there waiting for chats” under an active goal, turn off Ultrafast when there is a supported opportunity, so “literally just monitoring” the work does not drain usage.
 
-- Apply only after current evidence confirms its call ended or was superseded and the coordinator continues solely waiting for or monitoring delegated chats under an active goal. Silence, idle work or an old ended event overriding a newer live call is not that evidence. Keep the live-call Ultrafast preference and any explicit newer user speed choice.
+- Apply only after current evidence confirms its call ended or was superseded and the coordinator continues solely waiting for or monitoring delegated chats under an active goal. Silence, idle work or an old ended event overriding a newer live call is not that evidence. Respect any newer explicit speed choice. This downgrade affects only that old coordinator, leaving [new live coordinators](#voice-startup-speed) alone.
 - At the next tool-capable opportunity, use the supported native per-chat speed setting for that exact coordinator and host to select Standard, the unaccelerated setting, following [native chat controls](../cross-task-coordination/references/native-chat-controls.md). Verify the returned saved speed before claiming success; it applies to the next turn, not the running turn.
 - Preserve its model, reasoning effort, goal and workers. Do not add a timer, watcher or extra model turn to change speed. If the control or requested speed is unavailable, report that precise limitation and continue monitoring.
 
@@ -68,6 +71,8 @@ User-requested — 2026-11-25: when asking whether this chat is on Ultrafast, �
 ## Voice coordinator startup
 
 User-requested — 2026-10-19, reaffirmed 2026-10-27: “they pin themselves when they get created”. On a new coordinator's first tool-capable turn, start the first tool work with its own startup under [new-chat-instructions](../new-chat-instructions/SKILL.md#agent-controlled-pinning): resolve its exact ID, check the sidebar, pin if needed, and immediately read back before reading skills or doing other task work. That skill owns placement, manual choices, and unavailable-tool or failed-readback handling. A first `<realtime_delegation>` with earlier spoken transcript still requires this startup; pinning only the chats it creates does not complete its own startup. Report an unverified pin honestly; instructions alone cannot guarantee compliance.
+
+After pinning, handle the opening request below and [initialize speed](#voice-startup-speed) in the same handoff, even if H Chat is absent. A clear sign-off still takes priority.
 
 ### H Chat's startup request
 
