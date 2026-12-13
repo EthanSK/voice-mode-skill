@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
@@ -38,4 +39,6 @@ assert not problems, '\n'.join(problems)
 assert (ROOT / 'SKILL.md').read_text().startswith('---\nname: voice-mode-skill\n')
 assert 'If you’re not Ethan, read [adaptation instructions](references/setup.md)' in (ROOT / 'SKILL.md').read_text()
 assert not (ROOT / 'user-preferences.md').exists(), 'Private preference router must stay outside the public package'
+subprocess.run([sys.executable, '-B', 'scripts/test_voice_startup.py'], cwd=ROOT, check=True)
+subprocess.run(['node', '--test', 'scripts/test-voice-startup.cjs'], cwd=ROOT, check=True)
 print(f'Validated {len(paths)} tracked files; no live actions performed.')

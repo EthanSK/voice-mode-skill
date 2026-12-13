@@ -26,8 +26,6 @@ jobs:
       - run: python scripts/validate-package.py
       - run: python scripts/test_audio_forwarder.py
       - run: python scripts/test_hchat_command.py
-      - run: python scripts/test_voice_startup.py
-      - run: node --test scripts/test-voice-startup.cjs
       - run: find docs -name "*.js" -exec node --check {} \;
 
   build-pages:
