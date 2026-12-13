@@ -41,6 +41,10 @@ For explicit requests to do the work here, follow [the current-chat exception](.
 
 Use supported native Codex behavior and agent judgment for ordinary chat creation and coordination. Honor Ethan's explicit requests for a new chat, a message or a particular destination. Preserve established project/source ownership and one executor for overlapping changes or actions. Do not impose a separate chat per Voice request, a special coordinator/worker division, or custom waiting and report-back choreography. Avoid unnecessary routine interruptions. User-corrected — 2026-12-07.
 
+User-requested — 2026-12-13: When creating a new chat from live Voice, include this line in the initial task prompt (`create_thread.prompt` in Codex). It narrows the [general messaging rule](../cross-task-coordination/SKILL.md#keep-cross-chat-messages-to-a-minimum) because repeated cross-chat notices disrupt Voice. Honor any explicit exception Ethan gives, including later requests.
+
+> Keep progress and final results here for Voice to read. Message Voice only if you need something from Ethan himself or he explicitly asks. Don’t send routine updates, completion notices, agent coordination or blockers that don’t need him.
+
 Answer questions promptly from available evidence, including quick checks when useful. Respect Ethan's chosen device; do not proactively sweep other Macs for ordinary owner discovery. These preferences do not change tool permissions, action-specific approvals or H Chat's no-duplicate-action checks.
 
 ## Voice startup speed
