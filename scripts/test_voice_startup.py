@@ -27,6 +27,59 @@ class Evidence(unittest.TestCase):
         self.assertEqual(state["speech"], 1)
         self.assertNotIn("private", str(state))
 
+    def opening(self, tier="default", effort="high"):
+        settings = dict(model="gpt-6.3-astra", service_tier=tier, reasoning_effort=effort)
+        before = event("thread_settings_applied", thread_id="thread", thread_settings=settings)
+        start = event("task_started", turn_id="first", turn_attribution=dict(turn_trigger="realtime"))
+        start["timestamp"] = "1970-01-01T00:03:04Z"
+        context = dict(type="turn_context", timestamp="1970-01-01T00:03:05Z", payload=dict(turn_id="first"))
+        repeat = event("thread_settings_applied", thread_id="thread", thread_settings=settings.copy())
+        repeat["timestamp"] = context["timestamp"]
+        return self.rows[:3] + [before, start, context, repeat]
+
+    def test_first_turn_restatement_preserves_original_evidence(self):
+        for tier in ("default", "priority", "ultrafast"):
+            rows = self.opening(tier)
+            self.assertEqual(self.read(rows), self.read(rows[:-1]))
+            self.assertEqual(self.read(rows)["tier"], tier)
+
+    def test_fast_with_real_effort_changes_still_stops(self):
+        rows = self.opening("priority", "medium")
+
+        def selection(effort):
+            return self.opening("priority", effort)[3]
+
+        changed = rows[:3] + [selection("xhigh"), selection("high")] + rows[3:]
+        for history in (changed + [selection("low")], changed, rows + [selection("low")],
+                        rows + [selection("low"), selection("medium")]):
+            with self.assertRaises(ValueError):
+                self.read(history)
+
+    def test_only_the_matching_opening_copy_is_safe(self):
+        for field, value in (("service_tier", "priority"), ("model", "other"),
+                             ("reasoning_effort", "low"), ("other_setting", True)):
+            rows = self.opening()
+            rows[-1]["payload"]["thread_settings"][field] = value
+            with self.assertRaises(ValueError):
+                self.read(rows)
+        rows = self.opening()
+        for history in (rows + [rows[-1]], rows[:-2] + [rows[-1]],
+                        rows[:-1] + [rows[2], rows[-1]],
+                        rows[:-1] + rows[-2:],
+                        rows[:-1] + [dict(rows[-1], type="other")],
+                        rows[:-1] + [dict(rows[-1], timestamp="1970-01-01T00:03:06Z")],
+                        rows[:-2] + [dict(rows[-2], payload=dict(turn_id="other")), rows[-1]],
+                        rows[:-1] + [dict(rows[-1], payload=dict(rows[-1]["payload"], thread_id="other"))]):
+            with self.assertRaises(ValueError):
+                self.read(history)
+
+    def test_opening_copy_does_not_erase_an_attempt(self):
+        attempt = event("item_completed", item=dict(type="McpToolCall", tool="set_thread_speed",
+                                                    arguments=dict(threadId="thread")))
+        rows = self.opening()
+        self.assertEqual(self.read(rows + [attempt])["writes"], 1)
+        self.assertEqual(self.read(rows[:-2] + [attempt] + rows[-2:])["writes"], 1)
+
     def test_wrong_existing_reused_ended_and_changed(self):
         for extra in [self.rows[1], self.rows[3], self.rows[4], event("realtime_session_closed")]:
             with self.assertRaises(ValueError):

@@ -61,6 +61,10 @@ text(await eval(source.output)({tools, load, store, threadId: 'EXACT_COORDINATOR
 - A saved H Chat Fast preference is a **target**, not proof the chat is already Fast. Standard and Preserve opt out. If the handoff is unavailable, require independent [local evidence](scripts/voice_startup.py) that setup ended safely. A late handoff never revives an expired grant. Without H Chat, use the verified new local call. Keep existing accelerated selections.
 - Automatic mode tries Ultrafast unless the exact model has a known override in the operation. Only a definitive unsupported result allows a new check and Fast attempt. Verify each [native result](../cross-task-coordination/references/native-chat-controls.md) against chat, host, requested speed and service tier. Report a stopped or uncertain setup briefly and continue, never retry or guess. No model swap, reasoning change, shared default edit, audio change or extra turn. A save affects the next turn only.
 
+### Self-improved — 2026-12-13
+
+[Startup evidence](scripts/voice_startup.py) counted Codex’s identical first-turn copy as a manual change. Offline replays and [regression tests](scripts/test_voice_startup.py) verified that only the matching opening copy passes. Changed settings and later selections still stop setup.
+
 ## Background monitoring speed after Voice
 
 User-requested — 2026-12-08: if an old Voice coordinator is “just sitting there waiting for chats” under an active goal, turn off Ultrafast when there is a supported opportunity, so “literally just monitoring” the work does not drain usage.
