@@ -1,6 +1,6 @@
 ---
 name: voice-mode-skill
-description: Use during an active live Voice conversation for prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Also use to turn off Ultrafast when an ended or superseded Voice coordinator only monitors delegated chats under an active goal. This exception enables no live-call controls; ordinary text, dictation and quoted speech remain outside live-call behavior.
+description: Use during an active live Voice conversation for first-handoff speed setup after pinning, prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Also use to turn off Ultrafast when an ended or superseded Voice coordinator only monitors delegated chats under an active goal. This exception enables no live-call controls; ordinary text, dictation and quoted speech remain outside live-call behavior.
 ---
 
 # Voice Mode Skill
@@ -45,12 +45,17 @@ Answer questions promptly from available evidence, including quick checks when u
 
 ## Voice startup speed
 
-User-requested — 2026-12-13: “Set your speed to the fastest” supported by the selected model and account. Initialize only a verified new live Voice coordinator, never an existing or reused chat. Explicit choices (including H Chat’s Fast, Standard or Preserve) and later manual changes win.
+User-requested — 2026-12-13: “Set your speed to the fastest” and “set it and then check it”. On the first tool-capable handoff of a **new live Voice coordinator**, immediately after its pin check and [opening speech read](#h-chats-startup-request), run this in `functions.exec` before unrelated work. Run even for empty speech or a late first delegation. Use the exact ID from the pin check. Skip on sign-off, a conflicting explicit choice, reuse, a later manual change or any unresolved attempt.
 
-- **H Chat owns its one-time setup** (2026-12-12). Follow [its startup instructions](#h-chats-startup-request) even without opening speech. On `pending`, recheck once at the next natural handoff while fresh. Only `ready` permits one claim. Apply only `remaining` fields from a confirmed `claimed` result before expiry. Honor the resolved speed on the matching model without promotion or further fallback.
-- **If setup is absent, `unavailable` or `finished`**, independently verify there’s no competing setup, unresolved write or explicit choice. Status alone isn’t enough. Leave an already correct speed alone. For an unset or slower default, select Ultrafast. If current capabilities or a definite rejection establish it’s unsupported, use Fast. Keep Standard if neither is supported.
+```js
+const source = await tools.exec_command({cmd: 'cat "$HOME/.codex/skills/voice-mode-skill/scripts/voice-startup.js"'})
+if (source.exit_code !== 0) throw Error('Voice speed helper unavailable')
+text(await eval(source.output)({tools, load, store, threadId: 'EXACT_COORDINATOR_UUID'}))
+```
 
-Before each startup speed change, recheck the same active call, exact thread and host, model and manual choices. Use only the [settings-only control `set_thread_speed`](../cross-task-coordination/references/native-chat-controls.md). Never guess, replay a claim or retry an uncertain write. Verify the returned saved speed for the next turn, without claiming the first reply used it. Continue the conversation without extra turns or changes to model, reasoning, audio or shared defaults for speed.
+- This [operation](scripts/voice-startup.js) performs the installed H Chat **setup** step once. Do the app’s speech read separately. Never run a parallel claim or speed write. On `pending`, repeat the operation once at the next natural handoff while fresh. Only `ready` permits a claim. Honor only the confirmed remaining speed on the matched model before expiry, without promotion or fallback. Leave any other granted fields to the app’s contract. A finished setup stays finished.
+- A saved H Chat Fast preference is a **target**, not proof the chat is already Fast. Standard and Preserve opt out. If the handoff is unavailable, require independent [local evidence](scripts/voice_startup.py) that setup ended safely. A late handoff never revives an expired grant. Without H Chat, use the verified new local call. Keep existing accelerated selections.
+- Automatic mode tries Ultrafast unless the exact model has a known override in the operation. Only a definitive unsupported result allows a new check and Fast attempt. Verify each [native result](../cross-task-coordination/references/native-chat-controls.md) against chat, host, requested speed and service tier. Report a stopped or uncertain setup briefly and continue, never retry or guess. No model swap, reasoning change, shared default edit, audio change or extra turn. A save affects the next turn only.
 
 ## Background monitoring speed after Voice
 
@@ -72,7 +77,7 @@ User-requested — 2026-11-25: when asking whether this chat is on Ultrafast, �
 
 User-requested — 2026-10-19, reaffirmed 2026-10-27: “they pin themselves when they get created”. On a new coordinator's first tool-capable turn, start the first tool work with its own startup under [new-chat-instructions](../new-chat-instructions/SKILL.md#agent-controlled-pinning): resolve its exact ID, check the sidebar, pin if needed, and immediately read back before reading skills or doing other task work. That skill owns placement, manual choices, and unavailable-tool or failed-readback handling. A first `<realtime_delegation>` with earlier spoken transcript still requires this startup; pinning only the chats it creates does not complete its own startup. Report an unverified pin honestly; instructions alone cannot guarantee compliance.
 
-After pinning, handle the opening request below and [initialize speed](#voice-startup-speed) in the same handoff, even if H Chat is absent. A clear sign-off still takes priority.
+After the pin check, read the opening below and [run speed setup](#voice-startup-speed) in that handoff before unrelated work, even if H Chat is absent. A clear sign-off still takes priority.
 
 ### H Chat's startup request
 
