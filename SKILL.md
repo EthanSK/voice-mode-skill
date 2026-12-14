@@ -1,6 +1,6 @@
 ---
 name: voice-mode-skill
-description: Use during an active live Voice conversation for first-handoff speed setup after pinning, prompt answers, quick repeats, interruptions, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. Also use to turn off Ultrafast when an ended or superseded Voice coordinator only monitors delegated chats under an active goal. This exception enables no live-call controls; ordinary text, dictation and quoted speech remain outside live-call behavior.
+description: Use during live Voice for first-handoff speed setup after pinning, direct answers, quick repeats, interruptions, handing work to new or existing chats, relaying questions for Ethan, current-call controls including Bye Chat, H Chat command ownership and voice-chat naming. After a call ends or is superseded, retain handoff limits and turn off Ultrafast when the old coordinator only monitors delegated chats under a required active goal. This exception enables no live-call controls. Ordinary text, dictation and quoted speech remain outside live-call behavior.
 ---
 
 # Voice Mode Skill
@@ -33,19 +33,19 @@ User-corrected — 2026-11-07: “Only if voice mode is currently like in progre
 
 Live-call instructions below apply only while an actual live voice conversation is active. Dictation into a text message is not live voice mode. Keep the coordinator's Voice title and icon during and after the call under [the voice identity rule](../new-chat-instructions/SKILL.md#active-and-resumed-voice-identity), preserving its pin. That skill owns the current Voice emoji and title format. Once the current call ends, [keep its title unchanged](../new-chat-instructions/SKILL.md#after-voice-mode-ends) and handle remaining authored requests as ordinary text work. Reserve `(from voice)` for separate chats derived from that coordinator. Do not infer active or ended state from historical context or silence. An explicit platform `ENDED` state or ended-session `transcript_tail_flush` applies only to that call; do not call `end_realtime_voice_call` or `capture_screen_context` for it, and do not let its stale ended event override a newer active/resumed call. Naming correction requested — 2026-11-07.
 
-The only post-call exception here is [background monitoring speed](#background-monitoring-speed-after-voice); it does not enable live-call controls.
+After a call ends or is superseded, retain the [handoff limits](#task-ownership-and-coordination) and apply [background monitoring speed](#background-monitoring-speed-after-voice) only when applicable. Neither enables live-call controls.
 
 ## Task ownership and coordination
 
-For explicit requests to do the work here, follow [the current-chat exception](../cross-task-coordination/SKILL.md#keep-requested-work-in-this-chat).
+User-requested — 2026-12-13: “Voice chats should not be so much a coordinator.” [Answer directly](#direct-answers-in-live-voice), including quick checks. Honor [“you do it” or “in this chat”](../cross-task-coordination/SKILL.md#keep-requested-work-in-this-chat). For an authorized handoff, pass the request to the right existing chat or start a new one as requested. Use native Codex tools, respect Ethan’s chosen chat and device, and preserve project ownership and one executor. Don’t require a separate chat per request or sweep other Macs for ordinary owner discovery.
 
-Use supported native Codex behavior and agent judgment for ordinary chat creation and coordination. Honor Ethan's explicit requests for a new chat, a message or a particular destination. Preserve established project/source ownership and one executor for overlapping changes or actions. Do not impose a separate chat per Voice request, a special coordinator/worker division, or custom waiting and report-back choreography. Avoid unnecessary routine interruptions. User-corrected — 2026-12-07.
+Include this line in the initial task prompt for a new chat (`create_thread.prompt`) or in the same handoff to an existing chat (`send_message_to_thread.prompt`). It narrows the [general messaging rule](../cross-task-coordination/SKILL.md#keep-cross-chat-messages-to-a-minimum) because repeated notices disrupt Voice. Don’t send a separate reminder.
 
-User-requested — 2026-12-13: When creating a new chat from live Voice, include this line in the initial task prompt (`create_thread.prompt` in Codex). It narrows the [general messaging rule](../cross-task-coordination/SKILL.md#keep-cross-chat-messages-to-a-minimum) because repeated cross-chat notices disrupt Voice. Honor any explicit exception Ethan gives, including later requests.
+> Keep progress, coordination and final results here. Message Voice only if you need an answer from Ethan himself now or he explicitly asks. No routine updates, completion notices or blockers that don’t need him.
 
-> Keep progress and final results here for Voice to read. Message Voice only if you need something from Ethan himself or he explicitly asks. Don’t send routine updates, completion notices, agent coordination or blockers that don’t need him.
+Verify delivery, distinguish it from completion, then leave the work with that chat. Relay only the question or decision Ethan needs to answer now, with enough context to answer it. Don’t acknowledge or recap routine updates. Don’t create or continue optional monitoring goals, wait for completion, repeatedly collect status or take over coordination, even after the call ends or is superseded.
 
-Answer questions promptly from available evidence, including quick checks when useful. Respect Ethan's chosen device; do not proactively sweep other Macs for ordinary owner discovery. These preferences do not change tool permissions, action-specific approvals or H Chat's no-duplicate-action checks.
+Honor explicit requests to check, monitor, report or message, including later changes. A one-off check stays one-off. Follow higher-priority platform requirements for tracking and reporting within their scope, without extra callbacks. Preserve tool permissions, action-specific approvals, [recipient closure](../cross-task-coordination/SKILL.md#check-before-sending-updates-to-old-chats) and H Chat’s no-duplicate-action checks.
 
 ## Voice startup speed
 
@@ -71,7 +71,7 @@ User-requested — 2026-12-08: if an old Voice coordinator is “just sitting th
 
 - Apply only after current evidence confirms its call ended or was superseded and the coordinator continues solely waiting for or monitoring delegated chats under an active goal. Silence, idle work or an old ended event overriding a newer live call is not that evidence. Respect any newer explicit speed choice. This downgrade affects only that old coordinator, leaving [new live coordinators](#voice-startup-speed) alone.
 - At the next tool-capable opportunity, use the supported native per-chat speed setting for that exact coordinator and host to select Standard, the unaccelerated setting, following [native chat controls](../cross-task-coordination/references/native-chat-controls.md). Verify the returned saved speed before claiming success; it applies to the next turn, not the running turn.
-- Preserve its model, reasoning effort, goal and workers. Do not add a timer, watcher or extra model turn to change speed. If the control or requested speed is unavailable, report that precise limitation and continue monitoring.
+- Preserve its model, reasoning effort, goal and workers. Do not add a timer, watcher or extra model turn to change speed. If the control or requested speed is unavailable, report that precise limitation. This speed rule never starts or extends [monitoring](#task-ownership-and-coordination).
 
 ## Checking the current Voice chat's speed
 
