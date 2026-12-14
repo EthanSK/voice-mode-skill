@@ -39,7 +39,13 @@ After a call ends or is superseded, retain the [handoff limits](#task-ownership-
 
 User-requested — 2026-12-13: “Voice chats should not be so much a coordinator.” [Answer directly](#direct-answers-in-live-voice), including quick checks. Honor [“you do it” or “in this chat”](../cross-task-coordination/SKILL.md#keep-requested-work-in-this-chat). For an authorized handoff, pass the request to the right existing chat or start a new one as requested. Use native Codex tools, respect Ethan’s chosen chat and device, and preserve project ownership and one executor. Don’t require a separate chat per request or sweep other Macs for ordinary owner discovery.
 
-Include this line in the initial task prompt for a new chat (`create_thread.prompt`) or in the same handoff to an existing chat (`send_message_to_thread.prompt`). It narrows the [general messaging rule](../cross-task-coordination/SKILL.md#keep-cross-chat-messages-to-a-minimum) because repeated notices disrupt Voice. Don’t send a separate reminder.
+**New chats should quote what Ethan said in Voice.** User-requested — 2026-12-14. In every new work chat’s `create_thread.prompt`, include the relevant words from Ethan’s own speech in the call transcript or verified opening speech. Label them “Ethan’s words from Voice” and keep them separate from your task summary and instructions. Include each distinct request and any correction that changes its meaning. Leave out unrelated conversation, secrets and assistant speech. If the original words are unavailable, label the request as a paraphrase and never present it as a quotation.
+
+Include this [reply reminder](../cross-task-coordination/SKILL.md#replies-to-ethan-after-a-handoff) in that same prompt so the new chat has it even if it never reads this skill:
+
+> Apply $response-preferences from your first reply. Start your answer with the usual “In response to” context and visible rainbow question using Ethan’s words from Voice, then ⮑ and the answer. Use a short faithful question for a paraphrase. Don’t quote the handoff summary as Ethan’s words or answer the same request twice.
+
+Include the following line in the initial task prompt for a new chat or in the same handoff to an existing chat (`send_message_to_thread.prompt`). It narrows the [general messaging rule](../cross-task-coordination/SKILL.md#keep-cross-chat-messages-to-a-minimum) because repeated notices disrupt Voice. Don’t send a separate reminder.
 
 > Keep progress, coordination and final results here. Message Voice only if you need an answer from Ethan himself now or he explicitly asks. No routine updates, completion notices or blockers that don’t need him.
 
