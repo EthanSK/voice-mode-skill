@@ -1,6 +1,8 @@
 """Run python3 scripts/test_voice_startup.py to check local evidence without any app calls. — GPT-6.3 Astra"""
+import json
 import unittest
-from voice_startup import evidence, launch_result
+from unittest.mock import Mock, patch
+from voice_startup import evidence, launch_events, launch_result, speed_tiers
 
 
 def event(kind, **fields):
@@ -108,19 +110,80 @@ class Evidence(unittest.TestCase):
             self.read(rows + [self.rows[3]])
         with self.assertRaises(ValueError):
             self.read(rows + [read])
-        read["payload"]["item"]["result"]["structuredContent"]["receipt"]["result"]["state"] = "unconfirmed"
+        read["payload"]["item"]["result"]["structuredContent"]["receipt"]["result"]["state"] = "claimed"
         with self.assertRaises(ValueError):
             self.read(self.rows + [read])
+
+    def test_prior_reads_are_retained_even_inside_native_text_wrappers(self):
+        for state in ("ready", "finished", "unconfirmed", "unavailable"):
+            wrapped = dict(structuredContent=dict(receipt=dict(state="confirmed", result=dict(state=state))))
+            item = dict(type="McpToolCall", tool="hchat_read", arguments=dict(operation="voice.startup"),
+                        result=dict(content=[dict(type="text", text=json.dumps(wrapped))]))
+            self.assertEqual(self.read(self.rows + [event("item_completed", item=item)])["setupStates"], [state])
+            item["result"]["content"][0]["text"] = "{"
+            with self.assertRaises(ValueError):
+                self.read(self.rows + [event("item_completed", item=item)])
+
+    def test_ordinary_or_forked_chats_do_not_qualify(self):
+        for rows in (self.rows[:1] + self.rows[2:], self.rows[:3] + [
+                event("task_started", turn_attribution=dict(turn_trigger="user")), self.rows[-1]],
+                [dict(type="session_meta", payload=dict(id="thread", forked_from_id="old"))] + self.rows[1:]):
+            with self.assertRaises(ValueError):
+                self.read(rows)
+
+    @patch("voice_startup.time", return_value=110)
+    def test_exact_fresh_model_only(self, _clock):
+        model = dict(slug="example", additional_speed_tiers=["fast"])
+        catalog = dict(fetched_at="1970-01-01T00:01:42Z", models=[model])
+        def read():
+            return speed_tiers(Mock(read_text=lambda: json.dumps(catalog)), "example")
+        self.assertEqual(read(), ["fast"])
+        model["additional_speed_tiers"].append("ultrafast")
+        self.assertEqual(read(), ["fast", "ultrafast"])
+        catalog["models"].append(model)
+        self.assertIsNone(read())
+        catalog["models"].pop()
+        model["slug"] = "example-other"
+        self.assertIsNone(read())
+        model["slug"] = "example"
+        _clock.return_value = 500
+        self.assertIsNone(read())
 
     def test_launch_needs_unambiguous_outcome(self):
         def record(name, **fields):
             return dict(event="voice.model_bar." + name, time="1970-01-01T00:01:37Z", **fields)
         arm = record("armed", sent_wall=97, pid="3")
         cancel = record("after_launch", outcome="physical-input-changed")
-        self.assertEqual(launch_result([arm, cancel], 100)["pid"], "3")
+        self.assertEqual(launch_result([arm, cancel], 100, "thread")["pid"], "3")
         for rows in [[], [arm], [cancel], [arm,arm,cancel], [arm,record("after_launch",outcome="unconfirmed")],
                      [arm,record("phase",phase="apply",outcome="no-receipt"),cancel]]:
-            self.assertIsNone(launch_result(rows, 100))
+            self.assertIsNone(launch_result(rows, 100, "thread"))
+
+    def test_joined_events_and_exact_read_only_refusal(self):
+        def row(name, second, **fields):
+            return json.dumps(dict(event="voice." + name, time=f"1970-01-01T00:01:{second:02d}Z", **fields))
+        old = row("model_bar.phase", 2, phase="inspect", outcome="inspected")
+        joined = old + row("peer.checked", 10, status="inactive")
+        arm = row("model_bar.armed", 37, sent_wall=97, pid="3")
+        bound = row("reuse.remembered", 43, thread="thread")
+        ready = row("model_bar.readiness", 43, gate="ready", identity="active")
+        refused = row("model_bar.phase", 46, phase="inspect", outcome="refused", reason="speed-selection-unreadable")
+        done = row("model_bar.after_launch", 47, outcome="modelBarUnconfirmed", selected="unverified")
+        apply = row("model_bar.phase", 46, phase="apply", outcome="no-receipt")
+        def read(*lines):
+            return launch_result(launch_events(lines), 100, "thread")
+        self.assertEqual(read(joined, arm, bound, ready, refused, done),
+                         dict(pid="3", outcome="modelBarUnconfirmed", inspectionRefused=True))
+        for phase in (refused + apply, apply + refused, refused + refused, refused.replace("inspect", "verify"),
+                      refused.replace("speed-selection-unreadable", "unknown"), apply.replace("no-receipt", "applied")):
+            self.assertIsNone(read(arm, bound, ready, phase, done))
+        for records in ((arm, bound, done), (arm, refused, done), (arm, bound, refused),
+                        (arm, row("reuse.remembered", 43, thread="other"), refused, done),
+                        (arm, bound, refused, done.replace("unverified", "fast")),
+                        (arm, bound, refused, done, apply), (arm, bound, refused, done, done)):
+            self.assertIsNone(read(*records))
+        with self.assertRaises(ValueError):
+            read(arm, bound, refused + "{", done)
 
 
 if __name__ == "__main__":

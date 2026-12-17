@@ -2,8 +2,11 @@
 import json
 import os
 import sqlite3
+from collections.abc import Iterable, Iterator
 from datetime import datetime
 from pathlib import Path
+from time import time
+from typing import Optional
 from uuid import UUID
 
 
@@ -17,9 +20,13 @@ def snapshot():
         state = evidence(map(json.loads, lines), thread, created)
     state["hchatInstalled"] = Path("/Applications/HelloChat.app").exists()
     log = Path.home() / "Library/Logs/HelloChat/events.jsonl"
-    if log.is_file():
+    state["speedTiers"] = speed_tiers(home / "models_cache.json", state["model"])
+    try:
         with log.open() as lines:
-            state["launch"] = launch_result((json.loads(line) for line in lines if 'voice.model_bar.' in line), created)
+            state["launch"] = launch_result(launch_events(lines), created, thread)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        # A damaged optional log cannot authorize an independent write or invalidate a real grant.
+        state["launch"] = None
     return state
 
 
@@ -33,6 +40,7 @@ def evidence(events, thread, created):
     opening_turn = context_time = None
     turns = claims = writes = speech = 0
     pending = 0
+    setup_states = set()
     for event in events:
         p = event["payload"]
         kind = p.get("type")
@@ -76,22 +84,66 @@ def evidence(events, thread, created):
             if item["tool"] == "hchat_run" and args.get("operation") == "voice.claimStartup":
                 claims += 1
             if item["tool"] == "hchat_read" and args.get("operation") == "voice.startup":
-                data = (item.get("result") or {}).get("structuredContent") or {}
+                result = item.get("result") or {}
+                if result.get("isError"):
+                    raise ValueError("failed prior setup read")
+                if "structuredContent" not in result and result.get("content"):
+                    # Some Codex versions wrap the MCP result in a single text block. — GPT-6.3 Astra
+                    block, = result["content"]
+                    result = json.loads(block["text"])
+                data = result.get("structuredContent") or {}
                 receipt = data.get("receipt", {})
                 state = receipt.get("result", {}).get("state")
-                if receipt.get("state") != "confirmed" or state in ("unconfirmed", "claimed"):
+                if (result.get("isError") or receipt.get("state") != "confirmed" or
+                        state not in ("pending", "ready", "finished", "unconfirmed", "unavailable")):
                     raise ValueError("uncertain prior setup")
                 if state == "pending":
                     pending += 1
+                else:
+                    setup_states.add(state)
     if not session or pending > 1 or turns not in (1, 2) or (turns == 2 and not pending) or choice is None:
         raise ValueError("not startup or settings changed")
     return dict(thread=thread, created=created, session=session, model=choice["model"],
-                tier=choice["service_tier"], claims=claims, writes=writes, speech=speech, turns=turns, pending=pending)
+                tier=choice["service_tier"], claims=claims, writes=writes, speech=speech, turns=turns, pending=pending,
+                setupStates=sorted(setup_states))
 
 
-def launch_result(events, created):
+def speed_tiers(path: Path, model: str) -> Optional[list[str]]:
+    """Use a recent exact Codex listing. The native tool still enforces account eligibility. — GPT-6.3 Astra"""
+    try:
+        catalog = json.loads(path.read_text())
+        if not 0 <= time() - seconds(catalog["fetched_at"]) <= 300:
+            return None
+        entry, = (m for m in catalog["models"] if m["slug"] == model)
+        tiers = entry["additional_speed_tiers"]
+        if isinstance(tiers, list) and all(isinstance(t, str) for t in tiers):
+            return sorted(set(tiers))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        pass
+    return None
+
+
+def launch_events(lines: Iterable[str]) -> Iterator[dict]:
+    """Two diagnostics can share one line. Decode both without skipping a possible apply.
+    Found and fixed by GPT-6.3 Astra.
+    """
+    decoder = json.JSONDecoder()
+    for line in lines:
+        if "voice.model_bar." not in line and "voice.reuse.remembered" not in line:
+            continue
+        rest = line.strip()
+        while rest:
+            event, end = decoder.raw_decode(rest)
+            if event["event"].startswith("voice.model_bar.") or event["event"] == "voice.reuse.remembered":
+                yield event
+            rest = rest[end:].lstrip()
+
+
+def launch_result(events: Iterable[dict], created: int, thread: str) -> Optional[dict]:
     """An unavailable handoff can hide a failed apply. Require positive evidence before independent setup. — GPT-6.3 Astra"""
-    pid = outcome = None
+    pid = outcome = selected = None
+    remembered = []
+    phases = []
     for event in events:
         if not created - 31 <= seconds(event["time"]) <= created + 31:
             continue
@@ -99,13 +151,29 @@ def launch_result(events, created):
             if pid or not 0 <= created + 1 - event["sent_wall"] <= 31:
                 return None
             pid = event["pid"]
-        elif pid and event["event"] == "voice.model_bar.after_launch":
-            if outcome:
+        elif event["event"] == "voice.reuse.remembered":
+            remembered.append(event["thread"] if pid and not phases and not outcome else None)
+        elif event["event"] == "voice.model_bar.after_launch":
+            if not pid or outcome:
                 return None
             outcome = event["outcome"]
-        elif pid and event["event"] == "voice.model_bar.phase" and event.get("phase") == "apply":
-            if event.get("outcome") not in ("applied", "already-selected"):
+            selected = event.get("selected")
+        elif event["event"] in ("voice.model_bar.phase", "voice.model_bar.setup"):
+            if not pid or outcome:
                 return None
+            phases.append((event.get("phase"), event.get("outcome"), event.get("reason")))
+    if remembered and remembered != [thread]:
+        return None
+    # H Chat exits before apply on this inspect refusal. Never infer safety from
+    # modelBarUnconfirmed alone or from a missing apply receipt. Fixed by GPT-6.3 Astra.
+    if (outcome == "modelBarUnconfirmed" and selected == "unverified" and remembered == [thread] and
+            phases == [("inspect", "refused", "speed-selection-unreadable")]):
+        return dict(pid=pid, outcome=outcome, inspectionRefused=True)
+    if phases and outcome != "confirmed":
+        return None
+    if any(phase == "apply" and result not in ("applied", "already-selected")
+           for phase, result, _ in phases):
+        return None
     if outcome in ("physical-input-changed", "identity-unconfirmed", "confirmed", "modelBarUnavailable"):
         return dict(pid=pid, outcome=outcome)
     return None

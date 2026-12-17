@@ -8,7 +8,6 @@
   store(key, {status: 'checking'})
   const finish = result => { store(key, result); return result }
   const stop = reason => finish({status: 'stopped', reason})
-  const overrides = {'gpt-6.3-astra': 'fast'}
   const tiers = {standard: null, fast: 'priority', ultrafast: 'ultrafast'}
   let stage = 'checking startup'
   try {
@@ -18,7 +17,7 @@
     if (!threadId || threadId !== thread || !model || claims !== 0 || writes !== 0 ||
         (turns !== 1 && !(turns === 2 && initial.pending))) return stop('wrong coordinator or previous attempt')
     if (previous && (previous.session !== session || previous.model !== model)) return stop('call or model changed')
-    const hasHChat = typeof tools.mcp__hchat__hchat_capabilities === 'function'
+    const hasHChat = initial.hchatInstalled !== false && typeof tools.mcp__hchat__hchat_capabilities === 'function'
     if (!hasHChat && initial.hchatInstalled !== false) return stop('H Chat ownership unknown')
     const ops = hasHChat ? unpack(await tools.mcp__hchat__hchat_capabilities({})).operations : {}
     const call = await identity()
@@ -27,12 +26,17 @@
     const {state, target, expiresAtMs} = setup
     const policy = defaults.speed
     if (previous && (previous.policy !== policy || previous.call !== call)) return stop('preference changed')
+    if (initial.setupStates.some(prior => prior !== state)) return stop('previous setup changed')
     if (state === 'pending') {
       if (previous || initial.pending) return stop('still pending after one recheck')
       return finish({status: 'pending', session, model, policy, call})
     }
-    if (!['ready', 'finished', 'unavailable', 'absent'].includes(state)) return stop('setup ' + state)
-    if (state === 'unavailable' && (!initial.launch || initial.launch.pid !== call.split(':')[2]))
+    const independent = state === 'unavailable' || state === 'unconfirmed'
+    if (!independent && !['ready', 'finished'].includes(state) && !(state === 'absent' && !hasHChat))
+      return stop('unexpected setup state')
+    if (independent && (target != null || expiresAtMs != null ||
+        !initial.launch || initial.launch.pid !== call.split(':')[2] ||
+        (state === 'unconfirmed' && initial.launch.inspectionRefused !== true)))
       return stop('no independent confirmation that setup ended safely')
     if (state === 'finished') return finish({status: 'finished', owner: 'H Chat', tier})
     if (!['fast', 'ultrafast', 'standard', 'preserve'].includes(policy)) return stop('unknown preference')
@@ -41,12 +45,16 @@
     if (tier !== 'default' && tier !== null) return stop('unknown recorded tier')
     if (typeof tools.mcp__codex_app__set_thread_speed !== 'function') return stop('native speed control unavailable')
 
-    let speed = policy === 'fast' ? 'fast' : (Object.hasOwn(overrides, model) ? overrides[model] : 'ultrafast')
+    // Ethan's “ultrafast if possible or fast” follows this model's current listing.
+    // With no fresh listing, only a definitive native rejection permits fallback. — GPT-6.3 Astra
+    const supported = initial.speedTiers
+    let speed = policy === 'fast' || (supported && !supported.includes('ultrafast')) ? 'fast' : 'ultrafast'
     const delegated = state === 'ready'
     let remaining = {}
     if (delegated) {
       if (target?.model !== model || !['fast', 'ultrafast'].includes(target.speed) ||
-          (policy === 'fast' && target.speed !== 'fast')) return stop('incompatible H Chat target')
+          (policy === 'fast' && target.speed !== 'fast') ||
+          (supported && !supported.includes(target.speed))) return stop('incompatible H Chat target')
       await guard()
       stage = 'claiming setup'
       finish({status: 'uncertain', stage})
@@ -59,6 +67,7 @@
       remaining = otherFields
     }
     for (let attempt = 0; attempt < 2; attempt++) {
+      if (supported && !supported.includes(speed)) return stop(speed + ' unsupported')
       stage = 'rechecking ' + speed
       await guard(delegated, attempt)
       stage = 'saving ' + speed
@@ -97,8 +106,11 @@
       if (check.thread !== thread || check.session !== session || check.created !== created ||
           check.model !== model || check.tier !== tier || check.speech !== speech || check.turns !== turns ||
           ![0, Number(claimed)].includes(check.claims) || ![0, rejected].includes(check.writes) ||
-          (state === 'unavailable' && (check.launch?.pid !== initial.launch.pid ||
-            check.launch?.outcome !== initial.launch.outcome))) throw Error('startup changed')
+          check.hchatInstalled !== initial.hchatInstalled || check.setupStates.some(prior => prior !== state) ||
+          JSON.stringify(check.speedTiers) !== JSON.stringify(supported) ||
+          (independent && (check.launch?.pid !== initial.launch.pid ||
+            check.launch?.outcome !== initial.launch.outcome ||
+            check.launch?.inspectionRefused !== initial.launch.inspectionRefused))) throw Error('startup changed')
       if (await identity() !== call || (delegated && !(Number.isSafeInteger(expiresAtMs) && Date.now() < expiresAtMs)))
         throw Error('call changed or expired')
     }

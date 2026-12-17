@@ -9,7 +9,8 @@ const saved = speed => ({threadId, hostId:'local', speed, serviceTier:speed === 
 
 function fixture(model = 'automatic') {
   const state = {thread:threadId, created:1, session:'session', tier:'default', model,
-    claims:0, writes:0, turns:1, speech:0, launch:{pid:'3', outcome:'physical-input-changed'}, hchatInstalled:true}
+    claims:0, writes:0, turns:1, speech:0, setupStates:[], speedTiers:null,
+    launch:{pid:'3', outcome:'physical-input-changed'}, hchatInstalled:true}
   const chat = {id:threadId, hostId:'local', createdAt:1, model, kind:'codex', status:{type:'active'}}
   const setup = {state:'unavailable'}
   const prefs = {speed:'ultrafast', model, reasoning:'high'}
@@ -47,15 +48,63 @@ function fixture(model = 'automatic') {
   return ctx
 }
 
-test('late handoff, saved Fast is a target and Astra has an exact override',async()=>{
+test('late handoff, saved Fast is a target and a Fast-only listing avoids a rejected write',async()=>{
   for (const policy of ['fast','ultrafast']) {
     const f = fixture('gpt-6.3-astra')
+    f.state.speedTiers = ['fast']
     f.prefs.speed = policy
     assert.equal((await f.run()).serviceTier,'priority')
     await f.run()
     assert.deepEqual(f.calls,['fast'])
     assert.equal(f.state.claims,0)
   }
+})
+test('the same model follows newly advertised speeds and respects explicit Fast',async()=>{
+  for (const policy of ['ultrafast','fast']) {
+    const f = fixture('gpt-6.3-astra')
+    f.state.speedTiers = ['fast','ultrafast']
+    f.prefs.speed = policy
+    assert.equal((await f.run()).speed,policy)
+    assert.deepEqual(f.calls,[policy])
+  }
+})
+test('exact refused inspection permits one independent native save and no claim',async()=>{
+  for (const state of ['unconfirmed','unavailable']) {
+    const f=fixture()
+    f.setup.state=state
+    f.state.speedTiers=['fast']
+    f.state.launch={pid:'3',outcome:'modelBarUnconfirmed',inspectionRefused:true}
+    f.onRead=()=>f.state.setupStates=[state]
+    assert.equal((await f.run()).serviceTier,'priority')
+    await f.run()
+    assert.equal(f.state.claims,0)
+    assert.deepEqual(f.calls,['fast'])
+  }
+})
+test('no stale authority, changed inspection, mismatched process, missing tier or uncertain setup',async()=>{
+  for (const change of [f=>f.state.setupStates=['ready'],f=>f.state.setupStates=['finished'],
+      f=>f.state.launch.pid='4',f=>f.state.launch=null,f=>f.state.speedTiers=[],f=>f.setup.expiresAtMs=1,
+      f=>f.onRead=()=>delete f.state.launch.inspectionRefused,f=>f.onRead=()=>f.setup.state='unavailable',
+      f=>f.onRead=()=>f.state.speedTiers=['fast'],f=>f.onRead=()=>f.state.writes++,
+      f=>f.onRead=()=>f.state.setupStates=['ready'],f=>f.onRead=()=>f.state.speech++]) {
+    const f=fixture()
+    f.setup.state='unconfirmed'
+    f.state.launch={pid:'3',outcome:'modelBarUnconfirmed',inspectionRefused:true}
+    change(f)
+    assert.equal((await f.run()).status,'stopped')
+    assert.deepEqual(f.calls,[])
+    assert.equal(f.state.claims,0)
+  }
+})
+test('a missing app can leave a registered connector, and an expired grant cannot be repurposed',async()=>{
+  const absent=fixture()
+  absent.state.hchatInstalled=false
+  absent.tools.mcp__hchat__hchat_capabilities=()=>{throw Error('not installed')}
+  assert.equal((await absent.run()).speed,'ultrafast')
+  const expired=fixture()
+  expired.state.setupStates=['ready']
+  assert.equal((await expired.run()).status,'stopped')
+  assert.deepEqual(expired.calls,[])
 })
 test('no integration: use the active initial local session, verify Ultrafast',async()=>{
   const f = fixture()
@@ -111,6 +160,17 @@ test('pending can become ready once, never replay the grant',async()=>{
   await f.run()
   assert.equal(f.state.claims,1)
   assert.deepEqual(f.calls,['fast'])
+})
+test('a live grant needs no launch log and cannot override unsupported speed',async()=>{
+  for (const supported of [true,false]) {
+    const f=fixture()
+    f.state.launch=null
+    f.state.speedTiers=supported?['fast']:[]
+    f.ready()
+    await f.run()
+    assert.equal(f.state.claims,Number(supported))
+    assert.deepEqual(f.calls,supported?['fast']:[])
+  }
 })
 test('pending stops after the second handoff',async()=>{
   const f=fixture()
