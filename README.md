@@ -45,7 +45,7 @@ That means adapting your installed skill copy and its references to your setup. 
 
 ## Optional integrations
 
-H Chat, Agent Flow, audio routing and paired-device tools are optional and are not installed by this package. Private preference history and runtime chat/session records stay outside this repository. Personal device mappings belong in local configuration. See [setup and dependencies](references/setup.md#setup-and-dependencies).
+Hey Computer, Agent Flow, audio routing and paired-device tools are optional and are not installed by this package. Private preference history and runtime chat/session records stay outside this repository. Personal device mappings belong in local configuration. See [setup and dependencies](references/setup.md#setup-and-dependencies).
 
 ## Updates
 

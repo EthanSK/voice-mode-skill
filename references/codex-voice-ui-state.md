@@ -1,12 +1,12 @@
 # Codex Voice UI state: reading mic and speaker mute
 
-This is the canonical shared reference for Codex Voice shortcut dispatch and historical mute-state reading. Consumers link here instead of copying these facts. Repository contracts stay in their own repositories: Agent Flow's `.agents/skills/learnings/references/codex-voice-accessibility.md` and its `LEARNINGS.md`, and H Chat's `LEARNINGS.md`.
+This is the canonical shared reference for Codex Voice shortcut dispatch and historical mute-state reading. Consumers link here instead of copying these facts. Repository contracts stay in their own repositories: Agent Flow's `.agents/skills/learnings/references/codex-voice-accessibility.md` and its `LEARNINGS.md`, and Hey Computer's `LEARNINGS.md`.
 
 ## Ethan's preference
 
 **Current request — 2026-12-07:** Ethan asked for everything with a Codex shortcut
 to send that shortcut directly, without Accessibility checks getting in the way.
-For Agent Flow recording and H Chat's configured Codex controls, dispatch the actual
+For Agent Flow recording and Hey Computer's configured Codex controls, dispatch the actual
 configured shortcut once. Do not require an AX preflight, visible mute controls,
 exposure preparation, state confirmation or readback wait before dispatch. Preserve
 the existing bindings, occurrence ownership and same-call identity using native
@@ -23,10 +23,10 @@ with each app's owner; changing this guide alone does not install a repair.
 ### Superseded state-reading policies and evidence
 
 Earlier Agent Flow recording request, user-requested — 2026-11-28: preserve the
-current Voice speaker/microphone state, including a mute already set by H Chat
+current Voice speaker/microphone state, including a mute already set by Hey Computer
 or Ethan. Leave an already-required state alone and restore only the recording's
 own same-call change. This supersedes the 24 November direct-toggle/reader-OFF
-policy for Agent Flow recording only; H Chat's explicit commands are unchanged.
+policy for Agent Flow recording only; Hey Computer's explicit commands are unchanged.
 Use the owning Agent Flow project's current Voice-controls reference and verify
 its installed source/build before claiming this request shipped. A state snapshot
 cannot attribute unseen later external changes or confirm audible acceptance;
@@ -36,7 +36,7 @@ exposure/readback path or add polling to conceal that limitation.
 The older scoped choices below remain historical evidence. The current direct-shortcut
 request above takes precedence over conflicting Accessibility prerequisites.
 
-Earlier scoped overrides, user-requested — 2026-11-24: Agent Flow's recording speaker integration sends its configured output toggle directly, retaining its same-call and once-per-recording ownership. It must not require visible Voice controls or read speaker state before posting. H Chat's explicit microphone and speaker commands also send the native toggle once without button reads, focus recovery or readback waits; Ethan explicitly confirmed that repeated “mute” may toggle back. Report dispatch and unverified effect honestly. These exceptions replace the read-first requirements below for those paths only; Start, End, passive call observation and unrelated controls are separate. Source: “🔊 Codex shortcuts and app checks”, `01a20d9b-3008-7f93-a2af-9c2bbe62a411`.
+Earlier scoped overrides, user-requested — 2026-11-24: Agent Flow's recording speaker integration sends its configured output toggle directly, retaining its same-call and once-per-recording ownership. It must not require visible Voice controls or read speaker state before posting. Hey Computer's explicit microphone and speaker commands also send the native toggle once without button reads, focus recovery or readback waits; Ethan explicitly confirmed that repeated “mute” may toggle back. Report dispatch and unverified effect honestly. These exceptions replace the read-first requirements below for those paths only; Start, End, passive call observation and unrelated controls are separate. Source: “🔊 Codex shortcuts and app checks”, `01a20d9b-3008-7f93-a2af-9c2bbe62a411`.
 
 Later microphone decision on the same date: “Maybe maybe let's turn that off for now. Just switch it off behind a flags so we can turn it on later if needed”, confirmed by “Yeah, okay, leave it off then”. Keep Agent Flow's recording microphone/UI-state reader OFF behind its feature flag, including its exposure preparation and readback wait. Retain the dormant reader for possible future use; the requested subagent investigation must not enable it. Normal recording pairs direct mic/speaker commands with the explicitly requested few-hundred-millisecond spacing, without UI-state prerequisites or extra toggle retries. Direct toggles cannot verify the user's starting mute state. This supersedes the older read-first requirement for that recording path; no unrelated control is changed. Source: “🗣️ Voice | Current conversation”, `01a20f1f-4f64-7160-8808-b31d6acccb18`, 20:00–20:01 UTC; implementation remains owned by the shortcuts chat above. Check the owning app's source and installed-build evidence before claiming it shipped.
 
@@ -64,7 +64,7 @@ Measured now, 2026-11-14, read-only (no AX actions, writes, focus or activation)
 - The composer's “Toggle voice chat” is the start control, not a mute state. Never read it as one.
 - **Call ended or connecting.** After a call ended, the Voice chat showed only “Start voice chat”, with no mute controls and no floating panel. While a new call was connecting, the end control read **“Cancel voice chat”** next to the mute buttons, then changed to “Stop voice chat” about 2 s later. “Cancel” alone isn't proven evidence of a live call's End control, though under Agent Flow's existing contract the mute labels shown while connecting may still be read. This observation doesn't set any policy about acting while a call connects; call identity and the readable-control policy belong to the consuming repository.
 - **AX reads can stall.** While Codex was busy, single passes took 1.1–1.6 s instead of the usual 50–250 ms. Agent Flow's own reader also ran out of its 120 ms budget at 19:41 (`nodes=40 nativeSearches=0 truncated=true`). Any read at recording start or stop needs hard per-call timeouts and an overall deadline that falls back instead of waiting.
-- **Separate a skipped speaker command from a dispatched command that failed.** Self-improved — 2026-11-15: a real recording test posted the microphone shortcut, then the speaker read returned `nodes=1 nativeSearches=0 truncated=true` with no live control. The log explicitly recorded `Speaker shortcut skipped`; microphone restoration was later verified. Check sampling order and the actual dispatch result before attributing this symptom to a wrong shortcut or H Chat. These events establish the skipped command, not that the microphone shortcut caused Codex to become unreadable. Agent Flow's speaker fallback still requires fresh live-control evidence; its microphone has a separate paired-lease fallback. Preserve that distinction and the repository's call-identity and ownership checks. Evidence: `Documents/Codex/2026-11-15/agentflow-speaker-failure/failure0055-events.json`, reviewed in task `01a1dc34-0970-7fa3-9d1f-6350f0841d65`. The proposed ordering fix and audible acceptance belong to Agent Flow's owner and are not established by these events.
+- **Separate a skipped speaker command from a dispatched command that failed.** Self-improved — 2026-11-15: a real recording test posted the microphone shortcut, then the speaker read returned `nodes=1 nativeSearches=0 truncated=true` with no live control. The log explicitly recorded `Speaker shortcut skipped`; microphone restoration was later verified. Check sampling order and the actual dispatch result before attributing this symptom to a wrong shortcut or Hey Computer. These events establish the skipped command, not that the microphone shortcut caused Codex to become unreadable. Agent Flow's speaker fallback still requires fresh live-control evidence; its microphone has a separate paired-lease fallback. Preserve that distinction and the repository's call-identity and ownership checks. Evidence: `Documents/Codex/2026-11-15/agentflow-speaker-failure/failure0055-events.json`, reviewed in task `01a1dc34-0970-7fa3-9d1f-6350f0841d65`. The proposed ordering fix and audible acceptance belong to Agent Flow's owner and are not established by these events.
 
 ## What the code did at the time
 
@@ -76,8 +76,8 @@ Code facts: Agent Flow build 513, source `~/.codex/worktrees/agentflow-mic-sessi
 
 ## Call lifecycle detection
 
-- H Chat detects calls through events, not polling. Source: `Sources/VoiceCallMonitor.swift` at `fd3cb23`. It uses AX observers for Codex window creation and destruction, workspace app-activation and wake notifications, a file watch, and read-only queries of `~/.codex/sqlite/codex.db`.
-- Reported by H Chat's owner, not re-verified here: generic agent `SessionStart`/`Stop`/`SessionEnd` hooks are not Voice call lifecycle events. The experimental realtime `started` event means startup was accepted. `closed` means the transport ended. Neither alone proves a call's current state or its mute state.
+- Hey Computer detects calls through events, not polling. Source: `Sources/VoiceCallMonitor.swift` at `fd3cb23`. It uses AX observers for Codex window creation and destruction, workspace app-activation and wake notifications, a file watch, and read-only queries of `~/.codex/sqlite/codex.db`.
+- Reported by Hey Computer's owner, not re-verified here: generic agent `SessionStart`/`Stop`/`SessionEnd` hooks are not Voice call lifecycle events. The experimental realtime `started` event means startup was accepted. `closed` means the transport ended. Neither alone proves a call's current state or its mute state.
 - Agent Flow ties each toggle to one uniquely identified call (database session boundary plus a live control). It refuses to act when the call changed between the read and the post.
 
 ## Safety and testing

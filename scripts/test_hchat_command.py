@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import plistlib
 import unittest
 import uuid
 from unittest import mock
@@ -12,6 +13,30 @@ from unittest import mock
 spec = importlib.util.spec_from_file_location("hchat_command", Path(__file__).with_name("hchat-command.py"))
 command = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(command)
+
+
+class AppIdentity(unittest.TestCase):
+    def test_new_install_and_upgrade_have_one_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertIsNone(command.installed_app(root))
+            for name in ("Hey Computer.app", "HelloChat.app"):
+                app = root / name
+                folder = app / "Contents"
+                (folder / "MacOS").mkdir(parents=True)
+                (folder / "MacOS/HelloChat").touch()
+                plist = folder / "Info.plist"
+                plist.write_bytes(plistlib.dumps({}))
+                with self.assertRaises(ValueError):
+                    command.installed_app(root)
+                plist.write_bytes(plistlib.dumps(dict(CFBundleIdentifier="com.ethansk.HeyChat",
+                                                   CFBundleExecutable="HelloChat")))
+                self.assertEqual(command.installed_app(root), app)
+                if name == "Hey Computer.app":
+                    app.rename(root / "saved")
+            (root / "saved").rename(root / "Hey Computer.app")
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                command.installed_app(root)
 
 
 class FrameOwnership(unittest.TestCase):
@@ -108,7 +133,8 @@ class FrameOwnership(unittest.TestCase):
         if claim:
             argv.append("--claim")
         replies = [mock.Mock(stdout="1\n"), mock.Mock(stdout="confirmed\n")]
-        with mock.patch.object(command, "rollout", return_value=self.path), \
+        with mock.patch.object(command, "installed_app", return_value=Path("/Applications/Hey Computer.app")), \
+             mock.patch.object(command, "rollout", return_value=self.path), \
              mock.patch.object(command.time, "time", return_value=now), \
              mock.patch.object(command.subprocess, "run", side_effect=replies) as native, \
              mock.patch("sys.argv", argv), contextlib.redirect_stdout(output):

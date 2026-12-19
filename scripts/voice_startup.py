@@ -9,6 +9,8 @@ from time import time
 from typing import Optional
 from uuid import UUID
 
+from hey_computer import installed_app
+
 
 def snapshot():
     home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
@@ -18,7 +20,7 @@ def snapshot():
                                    (thread,)).fetchone()
     with open(path) as lines:
         state = evidence(map(json.loads, lines), thread, created)
-    state["hchatInstalled"] = Path("/Applications/HelloChat.app").exists()
+    state["hchatInstalled"] = installed_app() is not None
     log = Path.home() / "Library/Logs/HelloChat/events.jsonl"
     state["speedTiers"] = speed_tiers(home / "models_cache.json", state["model"])
     try:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Correlate a Voice command with the actual user speech frame and H Chat's native receipt."""
+"""Correlate a Voice command with the actual user speech frame and Hey Computer's native receipt."""
 import argparse
 import datetime
 import json
@@ -13,7 +13,8 @@ import time
 import uuid
 from typing import NamedTuple, Optional, Union
 
-APP = Path("/Applications/HelloChat.app/Contents/MacOS/HelloChat")
+from hey_computer import installed_app
+
 HOME = Path.home() / ".codex"
 
 def words(text):
@@ -270,11 +271,14 @@ def main():
         session, frame, start, end = binding[:4]
         if args.claim and not binding.claim_eligible:
             raise ValueError("ambiguousSplitUtterance")
+        app = installed_app()
+        if app is None:
+            raise ValueError("heyComputerNotInstalled")
         version = subprocess.run(["/usr/libexec/PlistBuddy", "-c", "Print HChatCommandReceiptVersion",
-            str(APP.parents[1] / "Info.plist")], capture_output=True, text=True, check=True).stdout
+            str(app / "Contents/Info.plist")], capture_output=True, text=True, check=True).stdout
         if int(version.strip()) != 1:
             raise ValueError("installedVersionHasNoReceipts")
-        args_native = [str(APP), "--voice-command-receipt", str(thread), session, frame,
+        args_native = [str(app / "Contents/MacOS/HelloChat"), "--voice-command-receipt", str(thread), session, frame,
             str(start), str(end), args.action, args.target, "claim" if args.claim else "check"]
         result = subprocess.run(args_native, capture_output=True, text=True, timeout=6, check=True)
         print(json.dumps({"status": result.stdout.strip(), "thread": str(thread), "session": session,
