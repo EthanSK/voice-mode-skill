@@ -20,7 +20,7 @@ class AppIdentity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assertIsNone(command.installed_app(root))
-            for name in ("Hey Computer.app", "HelloChat.app"):
+            for name in ("Hey Mac.app", "Hey Computer.app", "HelloChat.app"):
                 app = root / name
                 folder = app / "Contents"
                 (folder / "MacOS").mkdir(parents=True)
@@ -32,9 +32,9 @@ class AppIdentity(unittest.TestCase):
                 plist.write_bytes(plistlib.dumps(dict(CFBundleIdentifier="com.ethansk.HeyChat",
                                                    CFBundleExecutable="HelloChat")))
                 self.assertEqual(command.installed_app(root), app)
-                if name == "Hey Computer.app":
-                    app.rename(root / "saved")
-            (root / "saved").rename(root / "Hey Computer.app")
+                if name != "HelloChat.app":
+                    app.rename(root / ("saved-" + name))
+            (root / "saved-Hey Mac.app").rename(root / "Hey Mac.app")
             with self.assertRaisesRegex(ValueError, "ambiguous"):
                 command.installed_app(root)
 
@@ -133,7 +133,7 @@ class FrameOwnership(unittest.TestCase):
         if claim:
             argv.append("--claim")
         replies = [mock.Mock(stdout="1\n"), mock.Mock(stdout="confirmed\n")]
-        with mock.patch.object(command, "installed_app", return_value=Path("/Applications/Hey Computer.app")), \
+        with mock.patch.object(command, "installed_app", return_value=Path("/Applications/Hey Mac.app")), \
              mock.patch.object(command, "rollout", return_value=self.path), \
              mock.patch.object(command.time, "time", return_value=now), \
              mock.patch.object(command.subprocess, "run", side_effect=replies) as native, \

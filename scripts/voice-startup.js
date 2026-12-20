@@ -18,7 +18,7 @@
         (turns !== 1 && !(turns === 2 && initial.pending))) return stop('wrong coordinator or previous attempt')
     if (previous && (previous.session !== session || previous.model !== model)) return stop('call or model changed')
     const hasHChat = initial.hchatInstalled !== false && typeof tools.mcp__hchat__hchat_capabilities === 'function'
-    if (!hasHChat && initial.hchatInstalled !== false) return stop('Hey Computer ownership unknown')
+    if (!hasHChat && initial.hchatInstalled !== false) return stop('Hey Mac ownership unknown')
     const ops = hasHChat ? unpack(await tools.mcp__hchat__hchat_capabilities({})).operations : {}
     const call = await identity()
     const defaults = await preferences()
@@ -38,7 +38,7 @@
         !initial.launch || initial.launch.pid !== call.split(':')[2] ||
         (state === 'unconfirmed' && initial.launch.inspectionRefused !== true)))
       return stop('no independent confirmation that setup ended safely')
-    if (state === 'finished') return finish({status: 'finished', owner: 'Hey Computer', tier})
+    if (state === 'finished') return finish({status: 'finished', owner: 'Hey Mac', tier})
     if (!['fast', 'ultrafast', 'standard', 'preserve'].includes(policy)) return stop('unknown preference')
     if (policy === 'preserve' || policy === 'standard') return finish({status: 'preserved', policy, tier})
     if (tier === 'priority' || tier === 'ultrafast') return finish({status: 'already accelerated', tier})
@@ -54,7 +54,7 @@
     if (delegated) {
       if (target?.model !== model || !['fast', 'ultrafast'].includes(target.speed) ||
           (policy === 'fast' && target.speed !== 'fast') ||
-          (supported && !supported.includes(target.speed))) return stop('incompatible Hey Computer target')
+          (supported && !supported.includes(target.speed))) return stop('incompatible Hey Mac target')
       await guard()
       stage = 'claiming setup'
       finish({status: 'uncertain', stage})

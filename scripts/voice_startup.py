@@ -9,7 +9,7 @@ from time import time
 from typing import Optional
 from uuid import UUID
 
-from hey_computer import installed_app
+from hey_mac import installed_app
 
 
 def snapshot():

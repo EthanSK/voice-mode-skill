@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Correlate a Voice command with the actual user speech frame and Hey Computer's native receipt."""
+"""Correlate a Voice command with the actual user speech frame and Hey Mac's native receipt."""
 import argparse
 import datetime
 import json
@@ -13,7 +13,7 @@ import time
 import uuid
 from typing import NamedTuple, Optional, Union
 
-from hey_computer import installed_app
+from hey_mac import installed_app
 
 HOME = Path.home() / ".codex"
 
@@ -273,7 +273,7 @@ def main():
             raise ValueError("ambiguousSplitUtterance")
         app = installed_app()
         if app is None:
-            raise ValueError("heyComputerNotInstalled")
+            raise ValueError("heyMacNotInstalled")
         version = subprocess.run(["/usr/libexec/PlistBuddy", "-c", "Print HChatCommandReceiptVersion",
             str(app / "Contents/Info.plist")], capture_output=True, text=True, check=True).stdout
         if int(version.strip()) != 1:
