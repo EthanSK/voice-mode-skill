@@ -37,6 +37,8 @@ After a call ends or is superseded, retain the [handoff limits](#task-ownership-
 
 ## Task ownership and coordination
 
+**No goal by default.** When Ethan asks Voice to tell another chat something or pass on a request, verify delivery once and leave the work there. Delivery doesn’t mean the work is done. Don’t create or continue an optional tracking goal, poll, wait for completion or ask for routine reports. Tracking stacks activity rows at the bottom of Voice, takes time and may use credits.
+
 User-requested — 2026-12-13: “Voice chats should not be so much a coordinator.” [Answer directly](#direct-answers-in-live-voice), including quick checks. Honor [“you do it” or “in this chat”](../cross-task-coordination/SKILL.md#keep-requested-work-in-this-chat). For an authorized handoff, pass the request to the right existing chat or start a new one as requested. Use native Codex tools, respect Ethan’s chosen chat and device, and preserve project ownership and one executor. Don’t require a separate chat per request or sweep other Macs for ordinary owner discovery.
 
 For new work chats and messages to existing chats, follow [preserve Ethan’s complete wording in handoffs](../cross-task-coordination/SKILL.md#preserve-ethans-complete-wording-in-handoffs). Label the original speech “Ethan’s words from Voice”; keep the reply reminder below alongside it. User-requested — 2026-12-14. The shared rule owns wording fidelity across initial prompts and follow-ups.
@@ -49,7 +51,7 @@ Include the following line in the initial task prompt for a new chat or in the s
 
 > Keep progress, coordination and final results here. Message Voice only if you need an answer from Ethan himself now or he explicitly asks. No routine updates, completion notices or blockers that don’t need him.
 
-Verify delivery, distinguish it from completion, then leave the work with that chat. Relay only the question or decision Ethan needs to answer now, with enough context to answer it. Don’t acknowledge or recap routine updates. Don’t create or continue optional monitoring goals, wait for completion, repeatedly collect status or take over coordination, even after the call ends or is superseded.
+Relay only the question or decision Ethan needs to answer now, with enough context to answer it. Don’t acknowledge or recap routine updates or take over coordination, even after the call ends or is superseded.
 
 Honor explicit requests to check, monitor, report or message, including later changes. A one-off check stays one-off. Follow higher-priority platform requirements for tracking and reporting within their scope, without extra callbacks. Preserve tool permissions, action-specific approvals, [recipient closure](../cross-task-coordination/SKILL.md#check-before-sending-updates-to-old-chats) and Hey Mac’s no-duplicate-action checks.
 
