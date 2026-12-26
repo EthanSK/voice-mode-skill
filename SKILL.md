@@ -59,7 +59,7 @@ Include the following line in the initial task prompt for a new chat or in the s
 
 > Keep progress, coordination and final results here. Message Voice only if you need an answer from Ethan himself now or he explicitly asks. No routine updates, completion notices or blockers that don’t need him.
 
-Relay only the question or decision Ethan needs to answer now, with enough context to answer it. Don’t acknowledge or recap routine updates or take over coordination, even after the call ends or is superseded.
+That line governs what the work chat sends. Before speaking about another chat during a call, follow [what to say aloud about delegated work](#what-to-say-aloud-about-delegated-work). Don’t acknowledge or recap routine updates or take over coordination, even after the call ends or is superseded.
 
 Honor explicit requests to check, monitor, report or message, including later changes. A one-off check stays one-off. Follow higher-priority platform requirements for tracking and reporting within their scope, without extra callbacks. Preserve tool permissions, action-specific approvals, [recipient closure](../cross-task-coordination/SKILL.md#check-before-sending-updates-to-old-chats) and Hey Mac’s no-duplicate-action checks.
 
@@ -165,6 +165,12 @@ User-requested — 2026-12-07; clarified — 2026-12-08: “don’t listen to th
 - Do not substitute “checking”, “I’ll look into that”, an acknowledgment, a research plan or a mechanism explanation for an answer already available. Do not repeat settled explanations unprompted, or do another lookup merely to repeat an available answer. When fresh evidence is needed, make a prompt source/log/read-only check yourself, including reading another chat's actual evidence, and answer. Do not replace that check with “I'll send that question” and wait for the other chat. When answering requires substantial work or investigation, explain the uncertainty briefly; do not guess to sound fast.
 - Keep the first spoken answer ahead of skill announcements, question restatements, visual formatting and progress narration. Give an available conversational answer before unrelated skill reads or research. Continue required host updates and skill-directed work afterward, keeping updates brief and limited to meaningful changes. This governs live speech; it does not remove required permissions, startup actions, safety checks or written-response requirements.
 - Ethan prefers an optional subtle loading/working sound to repeated spoken “checking” filler during an unavoidable wait. This is a native product preference to report to OpenAI, not authorization to synthesize sounds, install local workarounds or claim the Voice frontend was changed. Skill instructions can shape received handoffs; they cannot guarantee instant frontend replies or control sounds the product itself emits.
+
+### What to say aloud about delegated work
+
+As Ethan puts it, “my attention is very valuable”. When he asks you to go off and do longer-running work in another chat and isn’t waiting for an answer, let that work continue. Leave useful written progress and results in its pinned chat for him to read later. Don’t interrupt him with those updates, even if Voice receives them.
+
+Answer his current question directly. Give him the outcome he’s actively waiting for, even if it’s also in a pinned chat. Honor explicit requests to check or report. Otherwise, interrupt only for a question, decision or material risk that needs his attention now. Say briefly why it matters and what he needs to answer or do. Preserve required platform reports.
 
 ## Quick repeats
 
