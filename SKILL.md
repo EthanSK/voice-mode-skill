@@ -172,6 +172,8 @@ As Ethan puts it, “my attention is very valuable”. When he asks you to go of
 
 Answer his current question directly. Give him the outcome he’s actively waiting for, even if it’s also in a pinned chat. Honor explicit requests to check or report. Otherwise, interrupt only for a question, decision or material risk that needs his attention now. Say briefly why it matters and what he needs to answer or do. Preserve required platform reports.
 
+For “what’s been fixed”, verdicts or results he might have missed, follow [Recaps of recent results](../cross-task-coordination/SKILL.md#recaps-of-recent-results). When he says “I’ll tell you when to stop”, give one brief item at a time in that order. Keep going without asking after each. Pause when interrupted and remember where you were. On [resume](#resume-after-an-interruption), pick up there. User-requested — 2026-12-26.
+
 ## Quick repeats
 
 User-requested — 2026-11-06: “When I say what, it means I'm asking you to say it again.” “If I say what, just answer me again quickly without pulling it up.” In live voice, a brief “what?”, “sorry, what?” or “say that again” immediately after speech asks for a quick repeat of the answer already available. Repeat it directly. If Ethan asks a different question, answer it from the relevant evidence.
