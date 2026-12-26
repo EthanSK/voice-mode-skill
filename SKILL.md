@@ -1,6 +1,6 @@
 ---
 name: voice-mode-skill
-description: Use during live Voice for first-handoff speed setup after pinning, direct answers, quick repeats, interruptions, handing work to new or existing chats, relaying questions for Ethan, current-call controls including Bye Chat, Hey Mac command ownership and voice-chat naming. After a call ends or is superseded, retain handoff limits and turn off Ultrafast when the old coordinator only monitors delegated chats under a required active goal. This exception enables no live-call controls. Ordinary text, dictation and quoted speech remain outside live-call behavior.
+description: Use during live Voice for first-handoff speed setup after pinning, direct answers, quick repeats, interruptions, preserving Ethan’s full context every time Voice invokes the underlying work model, handing work to new or existing chats, relaying questions for Ethan, current-call controls including Bye Chat, Hey Mac command ownership and voice-chat naming. After a call ends or is superseded, retain handoff limits and turn off Ultrafast when the old coordinator only monitors delegated chats under a required active goal. This exception enables no live-call controls. Ordinary text, dictation and quoted speech remain outside live-call behavior.
 ---
 
 # Voice Mode Skill
@@ -34,6 +34,14 @@ User-corrected — 2026-11-07: “Only if voice mode is currently like in progre
 Live-call instructions below apply only while an actual live voice conversation is active. Dictation into a text message is not live voice mode. Keep the coordinator's Voice title and icon during and after the call under [the voice identity rule](../new-chat-instructions/SKILL.md#active-and-resumed-voice-identity), preserving its pin. That skill owns the current Voice emoji and title format. Once the current call ends, [keep its title unchanged](../new-chat-instructions/SKILL.md#after-voice-mode-ends) and handle remaining authored requests as ordinary text work. Reserve `(from voice)` for separate chats derived from that coordinator. Do not infer active or ended state from historical context or silence. An explicit platform `ENDED` state or ended-session `transcript_tail_flush` applies only to that call; do not call `end_realtime_voice_call` or `capture_screen_context` for it, and do not let its stale ended event override a newer active/resumed call. Naming correction requested — 2026-11-07.
 
 After a call ends or is superseded, retain the [handoff limits](#task-ownership-and-coordination) and apply [background monitoring speed](#background-monitoring-speed-after-voice) only when applicable. Neither enables live-call controls.
+
+## Every time Voice invokes the underlying work model
+
+**Always pass the entire available context of what Ethan has said since the start of this chat.** This applies even when Voice stays in the same chat. Reuse the exact words the work model already has. Fill any gaps from the available transcript in Ethan’s own words, in order, including everything he’s said since the last invocation. Keep interpretations separate. Never substitute a summary of the latest fragment, which can miss a whole request.
+
+On receipt, check the available conversation from the start, including any [opening speech](#h-chats-startup-request) already recovered. Account for every request, correction and unresolved item. Keep separate requests distinct. Merge duplicate transcript segments, apply later corrections and cancellations, and distinguish completed or already assigned work from what still needs doing. Never replay an action just because it appears in the history.
+
+Give the current call and [immediate sign-off](#ending-the-voice-call) priority. The skill can guide what a model passes or checks, but cannot force the native Voice frontend to invoke it or supply a transcript. Flag material gaps without guessing. For a separate task chat, share only that task’s relevant wording and context under the [handoff rules](#task-ownership-and-coordination).
 
 ## Task ownership and coordination
 
